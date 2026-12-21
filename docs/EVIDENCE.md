@@ -5,6 +5,9 @@ Record observed results and feedback as work progresses. Use **planned** for che
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-20 | Local verification | Confirm adapter results, public sample and release evidence | gpt-6.3-astra | Unavailable | Verify saved results independently and preserve incomplete checks | Final catalog run and booking control passed. Hosted dynamic behavior remains planned. | Uncommitted | Repeated the catalog test after losing the earlier exit status. Kept the sample separate from deployment evidence. |
+| 2026-12-21 | Freshness fix review | Prepare the eight files on codex/verify-live-base for approval | Unavailable | Unavailable | Keep the target-branch check separate from the live demo | Eight tracked files identified. Commit, push and draft PR await approval. | Uncommitted | User requested a scan for private paths, secrets and generated output before publication. |
+| 2026-12-21 | Merge and hosted check | Verify main, PR feedback and published evidence | Unavailable | Unavailable | Confirm the merged result on two screen sizes | PR #12 merged. PR #9 used stale tooling. PR #13 verified live, including 16 checksums. | 9dd5ed2, demo 22900d0 | User approved the PR #9 edit and a separate one-line draft from current main. |
+| 2026-12-21 | Branch freshness | Check actual branch tip and offer recovery for legacy reports | Unavailable | Unavailable | PR metadata can lag the branch | Local tests and independent source review passed. Deployment planned. | Uncommitted | Fixed response order after lint and independent review. |
 | 2026-12-21 | Commit preparation | Review the Angular adapter, report verification, CI and catalog changes for publication | Unavailable | Unavailable | Keep the reviewed work together on codex/plain-language-readme | File list prepared for approval. Commit, push and draft PR pending. | Uncommitted | User requested a private-path, secret and generated-output scan and file approval before publication. Merge and deployment remain pending. |
 | 2026-12-20 | Benchmark recovery | Confirm final results from the frozen booking exercise | gpt-6.3-astra | Unavailable | Preserve interrupted evidence separately | Fresh run complete, 12 caught, one miss, two incomplete, four safe controls. | Uncommitted | The interrupted run never produced aggregate results. Rechecked each replacement report against the frozen inputs. |
 | 2026-12-20 | Angular adapter | Extract orchestration and configure an exact two-ref check | gpt-6.3-astra | Unavailable | Exercise selected journeys outside booking | CLI, tracer and coverage checks detailed below. | Uncommitted | Review identified wrong-route passes, hidden route deletions, ignored application folders and parent screens. Added regressions. |
@@ -447,3 +450,29 @@ On 20 December 2026 the coordinator took over as sole writer after the implement
 The new fixture had no prior browser suite. Its baseline was Angular compilation with ngc -p tsconfig.json --noEmit. All four builds compiled. The compiler missed the single shared regression and Ripple caught it. Both had zero false alarms on the two controls. The interrupted case is counted separately. Setup excludes human integration time. This exercise measures a small local fixture using the workspace lockfile. The completed frozen benchmark predates adapter extraction.
 
 The [public sample](https://sugavanesh12.github.io/ripple/?report=replay/report.json) is historical evidence. Verification of a deployed current PR, refresh on a changed attempt, and live comment publication remain planned. No deployment or submission was performed.
+
+## December 21 post-merge verification
+
+The approved 37 files were committed as c41f987. The main worktree fast-forwarded from 77a3867 to 9dd5ed2 with git pull --ff-only origin main. The tree matches the reviewed head. [PR #12](https://github.com/Sugavanesh12/ripple/pull/12) merged before the publisher looked up the open PR. Its [Pages deployment](https://github.com/Sugavanesh12/ripple/actions/runs/50841009007) succeeded.
+
+All commands ran from the indicated worktree root. The follow-up used codex/verify-live-base based on 9dd5ed2.
+
+| Command | Merged main | Local follow-up |
+| --- | --- | --- |
+| npm.cmd ci --ignore-scripts --no-audit --no-fund --prefer-offline | Existing dependencies | 0, 338 packages |
+| npm.cmd run lint | 0 | 1 on mismatched response tuple, 0 after correction |
+| npm.cmd test | 0, 52 Node and 4 Angular | 0, 52 Node and 4 Angular |
+| python -B -m unittest discover -s packages/action/test | 0, 17 | 0, 18 |
+| node --test packages/action/test/analyze.test.mjs | 0, 6 | 0, 6 |
+| npm.cmd run test:report | 0, 56 at port 4222 | 0, 58 at port 4224 |
+| npm.cmd run test:flows | 0, 10 | Main only |
+| npm.cmd run build | 0, both apps | 0, both apps |
+| npm.cmd run benchmark | 0, run-9wJMLi, 507.26 seconds | Main only |
+
+The frozen benchmark caught 12 of 15 bugs, missed B11 and left B06 and B12 incomplete. All four controls were safe. There were three missed pairs and two extra pairs. Catalog measurements above are from the reviewed tree before merge.
+
+The approved [PR #9 edit](https://github.com/Sugavanesh12/ripple/pull/9) triggered [run 50842084303](https://github.com/Sugavanesh12/ripple/actions/runs/50842084303) with base 551dd6a while main was at 9dd5ed2. The older analyzer omitted base proof. The [publisher](https://github.com/Sugavanesh12/ripple/actions/runs/50842370897) left the December 18 comment in place. No stale badge was observed.
+
+[Draft PR #13](https://github.com/Sugavanesh12/ripple/pull/13) changed only the step 4 label. The [replay](https://github.com/Sugavanesh12/ripple/actions/runs/50843088293) compared 9dd5ed2 with 22900d0. The [publisher](https://github.com/Sugavanesh12/ripple/actions/runs/50843351604) posted [one comment](https://github.com/Sugavanesh12/ripple/pull/13#issuecomment-7918626820) with 1/1 checked, two intended changes, zero outside intent. The public root went from waiting to verified at load on attempt 1. The independent browser check confirmed desktop and mobile rendering, PR identity, description digest and 16/16 checksums. Direct access opened with no verification badge. The trace includes step-4.ts directly linked to its lazy route, with no intermediate screen file or patch text. Hosted captures are in the main worktree under test-results/release/hosted-pr13-desktop.png and hosted-pr13-mobile.png.
+
+Before the local fix, three desktop regressions for legacy, absent and stale evidence failed, and a stale PR fixture permitted a verdict. The local Overview and publisher now check the branch tip separately. Independent source re-review passed. This extra guard has only local coverage. Separate API reads still allow later changes. Hosted retry drift and recovery on the same PR remain unverified.

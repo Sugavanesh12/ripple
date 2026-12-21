@@ -172,7 +172,7 @@ const prBody = 'ripple-intent: /booking/step-2';
 
 async function currentFixture(page: Page, {
   mode = 'current',
-}: {mode?: 'current' | 'pending' | 'failed-run' | 'no-index' | 'legacy' | 'attempt' | 'edited' | 'stale-head' | 'stale-base' | 'checksum' | 'image-checksum' | 'base-race' | 'retry-race' | 'detail-retry' | 'new-run-race' | 'new-pr-race' | 'run-recheck-error' | 'index-error' | 'github-error' | 'no-pr'} = {}) {
+}: {mode?: 'current' | 'pending' | 'failed-run' | 'no-index' | 'legacy' | 'attempt' | 'edited' | 'stale-head' | 'stale-base' | 'checksum' | 'image-checksum' | 'branch-drift' | 'base-race' | 'retry-race' | 'detail-retry' | 'new-run-race' | 'new-pr-race' | 'run-recheck-error' | 'index-error' | 'github-error' | 'no-pr'} = {}) {
   const older = {number:17, state:'open', body:prBody, head:{sha:fixtureHead, ref:'older', repo:githubRepo},
     base:{sha:'b'.repeat(40), ref:'main', repo:githubRepo}};
   const current = {...older, number:21, head:{...older.head, ref:'newest'}};
@@ -200,6 +200,9 @@ async function currentFixture(page: Page, {
         pulls.unshift({...current, number:26, head:{...current.head, ref:'opened-during-load'}});
       }
       return route.fulfill({json:mode === 'no-pr' ? [fork] : pulls});
+    }
+    if (url.pathname.endsWith('/branches/main')) {
+      return route.fulfill({json:{commit:{sha:mode === 'branch-drift' ? 'd'.repeat(40) : current.base.sha}}});
     }
     if (url.pathname.endsWith('/pulls/21')) return route.fulfill({json:mode === 'base-race'
       ? {...current, base:{...current.base, sha:'a'.repeat(40)}} : current});
@@ -271,6 +274,14 @@ test('offers a fresh replay when a base-only update leaves old evidence', async 
   await expect(page.getByText('PR #21 · verified at load')).toBeVisible();
 });
 
+test('withholds evidence when both PR responses lag behind main', async ({page}) => {
+  await currentFixture(page, {mode:'branch-drift'});
+  await page.goto('/');
+  await expect(page.getByText(/The report is behind main/)).toBeVisible();
+  await expect(page.getByText(/verified at load/)).toHaveCount(0);
+  await expect(page.locator('.card')).toHaveCount(0);
+});
+
 test('withholds the verified badge if the base changes during initial load', async ({page}) => {
   await currentFixture(page, {mode:'base-race'});
   await page.goto('/');
@@ -316,6 +327,9 @@ for (const [mode, message] of [
     await expect(page.getByText(message, {exact:false})).toBeVisible();
     await expect(page.locator('.card')).toHaveCount(0);
     await expect(page.getByText('Planted-bug sample')).toHaveCount(0);
+    if (mode === 'legacy' || mode === 'no-index') {
+      await expect(page.getByRole('link',{name:'Open PR #21'})).toBeVisible();
+    }
     if (mode !== 'checksum') expect(requested).not.toContain('report.json');
   });
 }

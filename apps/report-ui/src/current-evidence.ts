@@ -106,18 +106,18 @@ export async function currentEvidence(base: string): Promise<CurrentEvidence> {
   if (latest.conclusion !== 'success') return {message: 'The latest Ripple run for PR #' + number + ' did not succeed.'};
 
   const response = await fresh(new URL('reports/index.json', base));
-  const waiting = {message: 'Waiting for current evidence for PR #' + number + ' to be published.'};
+  const refresh = {pr: number, url: 'https://github.com/' + repository + '/pull/' + number};
+  const waiting = {message: 'Waiting for current evidence for PR #' + number + ' to be published.', refresh};
   if (response.status === 404) return waiting;
   if (!response.ok) throw Error('The published evidence index could not be opened.');
   const index: Published[] = await response.json();
   if (!Array.isArray(index) || index.length > 20 || index.some(entry => !entry || !positive(entry.pr))
     || new Set(index.map(entry => entry.pr)).size !== index.length) throw Error('The published evidence index is invalid.');
   const entry = index.find(item => item.pr === number);
-  const refresh = {pr: number, url: 'https://github.com/' + repository + '/pull/' + number};
   const bodyDigest = await sha256(new TextEncoder().encode(pr.body ?? ''));
   if (!entry || entry.run !== latest.id || entry.attempt !== latest.run_attempt || entry.head !== pr.head.sha
     || entry.bodyDigest !== bodyDigest) return waiting;
-  if (entry.base !== pr.base.sha) return entry.base ? {...waiting, refresh} : waiting;
+  if (entry.base !== pr.base.sha) return waiting;
   if (!entry.files || !digest.test(entry.files['report.json'])) throw Error('The published report checksum is missing.');
   const source = await hostedReport(new URL('reports/pr-' + number + '/report.json', base), entry.files);
   let accepted = false;
@@ -139,10 +139,14 @@ export async function currentEvidence(base: string): Promise<CurrentEvidence> {
       return {message: 'The base changed while the report was opening. ' + waiting.message, refresh};
     }
     // The run detail can reflect a retry before the workflow listing does.
-    const [replay, detail] = await Promise.all([
+    const [branch, replay, detail] = await Promise.all([
+      github<{commit:{sha:string}}>('/branches/main'),
       latestReplay(pr),
       github<Run>('/actions/runs/' + latest.id),
     ]);
+    if (branch.commit?.sha !== entry.base) {
+      return {message: 'The report is behind main. Update the PR branch to run a fresh check.', refresh};
+    }
     if ([replay, detail].some(run => !run || !provenReplay(run, number) || run.id !== latest.id
       || run.run_number !== latest.run_number || run.run_attempt !== latest.run_attempt
       || run.head_sha !== pr.head.sha || run.head_branch !== pr.head.ref

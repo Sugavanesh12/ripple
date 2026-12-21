@@ -30,7 +30,7 @@ class PublisherTest(unittest.TestCase):
         self.run = {"id":41, "event":"pull_request", "workflow_id":5, "status":"completed", "conclusion":"success",
                     "repository":self.repo, "head_repository":self.repo, "run_attempt":1,
                     "head_sha":self.sha, "head_branch":"feature", "run_number":10, "pull_requests":[{"number":2}]}
-        self.pr = {"number":2, "state":"open", "body":"intent", "base":{"repo":self.repo, "sha":self.base},
+        self.pr = {"number":2, "state":"open", "body":"intent", "base":{"repo":self.repo, "sha":self.base, "ref":"main"},
                    "head":{"repo":self.repo, "sha":self.sha, "ref":"feature"}}
         self.artifacts = [{"name":"ripple-" + kind + "-1", "id":i, "expired":False, "size_in_bytes":256}
                           for i, kind in [(101,"report"), (102,"summary")]]
@@ -46,6 +46,7 @@ class PublisherTest(unittest.TestCase):
             "/actions/workflows/ripple.yml":{"id":5},
             "/actions/runs/41":self.run,
             "/pulls/2":self.pr,
+            "/branches/main":{"commit":{"sha":self.base}},
             "/actions/runs/41/artifacts?per_page=100":{"artifacts":self.artifacts},
             f"/actions/workflows/ripple.yml/runs?event=pull_request&head_sha={self.sha}&per_page=100":
                 {"total_count":1 + len(self.newer), "workflow_runs":[self.run, *self.newer]},
@@ -129,6 +130,14 @@ class PublisherTest(unittest.TestCase):
         publish(self.event, "https://example.test", self.repository, api,
                 lambda _, artifact: archive(self.summary))
         self.assertEqual(self.writes, [])
+
+    def test_stale_pr_metadata_cannot_authorize_new_evidence_or_comment(self):
+        self.base = "d" * 40
+        self.publish()
+        self.assertEqual(self.writes, [])
+        publish(self.event, "https://example.test", self.repository, self.api,
+                lambda _, artifact: archive(self.summary),
+                collect=lambda *args: self.fail("Stale evidence reached Pages"))
 
     def test_final_lookup_drift(self):
         for change in ("base", "attempt", "new run"):
