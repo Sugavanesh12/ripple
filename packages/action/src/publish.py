@@ -7,6 +7,7 @@ import os
 import re
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 import zipfile
 
 WORKFLOW = "ripple.yml"
@@ -139,6 +140,14 @@ def latest_replay_matches(request, api, run, repo_id, number):
             and any(p["number"] == number for p in latest["pull_requests"]))
 
 
+def matches_branch_tip(api, request, pr, summary):
+    ref = pr["base"]["ref"]
+    if not ref or not summary.get("base") or summary["base"] != pr["base"]["sha"]:
+        return False
+    branch = request(api, "/branches/" + quote(ref, safe=""))
+    return branch["commit"]["sha"] == summary["base"]
+
+
 def publish(event, api, repository, request=github_json, download=download_summary, *, collect=None, hosted_pr=None):
     source = event["workflow_run"]
     repo_id = event["repository"]["id"]
@@ -191,12 +200,10 @@ def publish(event, api, repository, request=github_json, download=download_summa
         current = request(api, f"/pulls/{number}")
         if (summary and same_pr(current, repo_id, number, run["head_sha"], run["head_branch"])
                 and current["body"] == pr["body"]):
-            proof = None
-            if "base" in summary:
-                if summary["base"] != current["base"]["sha"]:
-                    return
-                proof = {"head": run["head_sha"], "base": summary["base"],
-                         "attempt": run["run_attempt"], "bodyDigest": summary["bodyDigest"]}
+            if not matches_branch_tip(api, request, current, summary):
+                return
+            proof = {"head": run["head_sha"], "base": summary["base"],
+                     "attempt": run["run_attempt"], "bodyDigest": summary["bodyDigest"]}
             collect(number, run_id, run["head_sha"], evidence, proof)
         return
 
@@ -229,6 +236,8 @@ def publish(event, api, repository, request=github_json, download=download_summa
     final_pr = request(api, f"/pulls/{number}")
     if (not same_pr(final_pr, repo_id, number, run["head_sha"], run["head_branch"])
             or final_pr["body"] != pr["body"] or final_pr["base"]["sha"] != pr["base"]["sha"]):
+        return
+    if summary and not matches_branch_tip(api, request, final_pr, summary):
         return
     if comment:
         if comment["body"] != data["body"]:

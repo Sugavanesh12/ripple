@@ -71,5 +71,5 @@
 @else if(!error() && empty(); as status){
 <p role="status">{{status.message}}</p>
 @if(status.refresh; as refresh){
-<p><a [href]="refresh.url">Open PR #{{refresh.pr}}</a>. Edit the PR description and keep the intended routes, or update the PR branch, to run Ripple against the current base. Reload this page after the evidence is published.</p>
+<p><a [href]="refresh.url">Open PR #{{refresh.pr}}</a>. Update the PR branch if it is behind main. Edit the PR description to request a replay with the same intent. Reload after publication.</p>
 }}</main>
