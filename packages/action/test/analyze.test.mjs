@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {visualEvidenceIds} from '../../contracts/src/report-summary.ts';
 import { test } from 'node:test';
-import { digest, pullRequest, summarize } from '../src/analyze.mjs';
+import { digest, pullRequest, summarize, comparisonRefs, feedback } from '../src/analyze.mjs';
 
 const sample = () => JSON.parse(readFileSync('apps/report-ui/public/shared-state/report.json'));
 const partial = () => JSON.parse(readFileSync('apps/report-ui/public/sample/report.json'));
@@ -51,4 +51,27 @@ test('intent text classifies only an exact, unique and known route through the r
     assert.equal(report.findings[0].classification, classification);
     assert.equal(summarize(report).verdict, 'incomplete');
   }
+});
+
+test('merge base and exact head are distinct from the event base tip', () => {
+  const pr = {base:{sha:'a'.repeat(40)}, head:{sha:'b'.repeat(40)}};
+  const result = comparisonRefs(pr, (...args) => {
+    assert.deepEqual(args, ['merge-base',pr.base.sha,pr.head.sha]);
+    return 'c'.repeat(40);
+  });
+  assert.deepEqual(result,{base:'c'.repeat(40),head:pr.head.sha});
+});
+
+test('feedback lists coverage and suppresses arbitrary Markdown from route names', () => {
+  const report = sample();
+  assert.match(feedback(report,new Map()), /\/booking\/step-4 \| checked/);
+  report.trace.routes[0].route = '/unexpected\n<script>unsafe</script>';
+  const rendered = feedback(report,new Map());
+  assert.doesNotMatch(rendered,/unsafe/);
+  assert.match(rendered,/\(see report\)/);
+  assert.match(rendered,/not checked|error/);
+  report.trace.routes = [];
+  assert.match(feedback(report,new Map()),/observed during another journey/);
+  report.findings = [];
+  assert.match(feedback(report,new Map()),/No journeys ran/);
 });

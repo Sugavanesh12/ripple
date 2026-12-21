@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import {screenCards} from './screens';
-import {currentEvidence} from './current-evidence';
+import {currentEvidence, type EvidenceStatus} from './current-evidence';
 import {JsonPipe} from '@angular/common';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {overview, type ReportV1} from './report';
@@ -39,7 +39,7 @@ class Overview {
   filename(path: string) { return path.split('#')[0].split('/').pop(); }
   readonly sample = signal(false);
   readonly currentPr = signal<number | null>(null);
-  readonly empty = signal('');
+  readonly empty = signal<EvidenceStatus | null>(null);
   readonly busy = signal(true);
   readonly signals = {visual: 'Screenshot', request: 'API request', console: 'Console error', axe: 'Accessibility', route: 'Route'};
   constructor() {
@@ -48,7 +48,7 @@ class Overview {
       void this.open(async () => {
         const result = await currentEvidence(document.baseURI);
         if ('message' in result) {
-          this.empty.set(result.message);
+          this.empty.set(result);
           return;
         }
         return result;
@@ -69,7 +69,7 @@ class Overview {
     if (files.length) void this.open(async () => ({source: await folderReport(files)}));
   }
 
-  private async open(load: () => Promise<{source: ReportSource; pr?: number; sample?: boolean} | undefined>) {
+  private async open(load: () => Promise<{source: ReportSource; pr?: number; sample?: boolean; ids?: Map<string, number>} | undefined>) {
     this.busy.set(true);
     this.error.set('');
     let pending: ReportSource | undefined;
@@ -78,14 +78,14 @@ class Overview {
       if (!selected) return;
       const source = pending = selected.source;
       const report = source.report;
-      const view = overview(report, await visualEvidenceIds(report, source.read));
+      const view = overview(report, selected.ids ?? await visualEvidenceIds(report, source.read));
       this.data()?.source.close();
       this.opened.set('');
       this.sourceIndex.set(0);
       this.data.set({report, view, source, cards:screenCards(report, view)});
       this.sample.set(selected.sample ?? false);
       this.currentPr.set(selected.pr ?? null);
-      this.empty.set('');
+      this.empty.set(null);
       pending = undefined;
     } catch (e) {
       this.error.set(e instanceof SyntaxError ? 'The report file contains invalid JSON.' :

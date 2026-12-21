@@ -19,21 +19,23 @@ function pathsFrom(file: string, graph: ReturnType<typeof buildGraph>) {
   return paths;
 }
 
-export function trace(input: {repo: string; baseSha: string; headSha: string; routeInventory?: readonly string[]}) {
+export function trace(input: {repo: string; baseSha: string; headSha: string; routeInventory?: readonly string[]; project?: string; all?: boolean}) {
   const {repo} = input;
   const base = revision(repo,input.baseSha);
   const head = revision(repo,input.headSha);
   const changedFiles = changes(repo,base,head);
   const unresolved: {file:string;reason:string}[] = [];
   const all = new Map<string,Affected>();
+  let staticTables = true;
+  const discovered = new Map<string, Side | 'both'>();
   function reason(file:string, message:string) {
     if (!unresolved.some(i=>i.file===file && i.reason===message)) unresolved.push({file,reason:message});
   }
   const relevant = changedFiles.some(f=>!ignored(f.path) || (f.oldPath && !ignored(f.oldPath)));
-  if (relevant) for (const side of ['base','head'] as const) {
+  if (relevant || input.all) for (const side of ['base','head'] as const) {
     const files = sources(repo,side==='base'?base:head);
-    const graph = buildGraph(files);
-    const recorded = files.get('apps/booking/routes.inventory.json');
+    const graph = buildGraph(files,input.project);
+    const recorded = input.project ? undefined : files.get('apps/booking/routes.inventory.json');
     const inventory: readonly string[] = input.routeInventory?.length ? input.routeInventory : recorded ? JSON.parse(recorded) : [];
     if (!Array.isArray(inventory) || inventory.some(route=>typeof route!=='string' || !route.startsWith('/'))) {
       throw new Error('Invalid route inventory on '+side);
@@ -41,9 +43,11 @@ export function trace(input: {repo: string; baseSha: string; headSha: string; ro
     if (!graph.routes.size && files.size && !inventory.length) {
       throw new Error('Could not enumerate '+side+' routes. Supply a complete route inventory.');
     }
+    if (graph.issues.length) staticTables = false;
     for (const issue of graph.issues) {
       reason(issue.file,issue.reason);
     }
+    for (const route of graph.routes) discovered.set(route,discovered.has(route) ? 'both' : side);
     const routes = new Set([...graph.routes,...inventory]);
     if (inventory.some(r=>!graph.routes.has(r))) reason('(route inventory)','Static discovery did not cover the supplied inventory on '+side);
     for (const route of routes) {
@@ -70,7 +74,12 @@ export function trace(input: {repo: string; baseSha: string; headSha: string; ro
       if (!matched && !global) reason(file,'No proven route owner on '+side);
     }
   }
-  const mode = unresolved.length ? 'all' : 'affected';
+  // The configured inventory is shared across revisions. It must not erase an
+  // observed route addition or deletion when both route tables are static.
+  if (input.project && staticTables) {
+    for (const [route, presence] of discovered) all.get(route)!.existsOn = presence;
+  }
+  const mode = unresolved.length || input.all ? 'all' : 'affected';
   if (mode==='all' && !all.size) throw new Error('Missing route inventory for fallback');
   const routes = [...all.values()].filter(r=>mode==='all' || r.paths.length).sort((a,b)=>a.route.localeCompare(b.route));
   return {base,head,changedFiles,mode,routes,unresolved};

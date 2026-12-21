@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "lint": "ngc -p apps/booking/tsconfig.app.json --noEmit && ngc -p apps/report-ui/tsconfig.app.json --noEmit --rootDir . && node --check benchmark/run.mjs && node --check benchmark/score.mjs && git diff --check && git diff --cached --check",
+    "ripple": "node packages/cli/src/check.ts",
     "benchmark": "node benchmark/run.mjs",
     "demo": "ng serve booking",
     "report": "ng serve report-ui",
@@ -15,8 +16,9 @@
     "trace": "node packages/tracer/src/main.ts",
     "test:tracer": "node --test packages/tracer/test/trace.test.ts",
     "capture:booking": "node packages/runner/src/booking-run.ts",
+    "test:catalog": "node packages/cli/test/catalog.integration.mjs",
     "test:capture": "node --test --test-concurrency=1 packages/runner/test/booking.integration.test.ts packages/runner/test/signals.integration.test.ts",
-    "test": "node --test tests/workspaces.test.ts benchmark/score.test.mjs packages/tracer/test/trace.test.ts packages/compare/test/compare.test.ts apps/report-ui/test/overview.test.ts && ng test booking --watch=false",
+    "test": "node --test packages/cli/test/check.test.ts tests/workspaces.test.ts benchmark/score.test.mjs packages/tracer/test/trace.test.ts packages/compare/test/compare.test.ts apps/report-ui/test/overview.test.ts && ng test booking --watch=false",
     "test:flows": "playwright test --workers=1",
     "build": "ng build booking && ng build report-ui"
   },

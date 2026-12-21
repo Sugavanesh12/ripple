@@ -1,0 +1,17 @@
+{
+  "version": 1, "cli": {"analytics": false},
+  "projects": {
+    "catalog": {
+      "projectType": "application", "root": "", "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/catalog", "browser": "src/main.ts",
+            "index": "src/index.html", "tsConfig": "tsconfig.json"
+          }
+        }
+      }
+    }
+  }
+}

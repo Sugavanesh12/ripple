@@ -4,6 +4,16 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 | Local verification | Confirm adapter results, public sample and release evidence | gpt-6.3-astra | Unavailable | Verify saved results independently and preserve incomplete checks | Final catalog run and booking control passed. Hosted dynamic behavior remains planned. | Uncommitted | Repeated the catalog test after losing the earlier exit status. Kept the sample separate from deployment evidence. |
+| 2026-12-21 | Commit preparation | Review the Angular adapter, report verification, CI and catalog changes for publication | Unavailable | Unavailable | Keep the reviewed work together on codex/plain-language-readme | File list prepared for approval. Commit, push and draft PR pending. | Uncommitted | User requested a private-path, secret and generated-output scan and file approval before publication. Merge and deployment remain pending. |
+| 2026-12-20 | Benchmark recovery | Confirm final results from the frozen booking exercise | gpt-6.3-astra | Unavailable | Preserve interrupted evidence separately | Fresh run complete, 12 caught, one miss, two incomplete, four safe controls. | Uncommitted | The interrupted run never produced aggregate results. Rechecked each replacement report against the frozen inputs. |
+| 2026-12-20 | Angular adapter | Extract orchestration and configure an exact two-ref check | gpt-6.3-astra | Unavailable | Exercise selected journeys outside booking | CLI, tracer and coverage checks detailed below. | Uncommitted | Review identified wrong-route passes, hidden route deletions, ignored application folders and parent screens. Added regressions. |
+| 2026-12-20 | PR feedback | Use the shared check, summarize route coverage and label comment snapshots | gpt-6.3-astra | Unavailable | Preserve an informational replay with a read-only token | Six analyzer and 17 publisher tests passed locally. Hosted checks pending. | Uncommitted | Review identified the missing config on the introducing base and findings from routes visited by another journey. |
+| 2026-12-20 | Catalog validation | Exercise an independent two-route fixture with a shared price | gpt-6.3-astra | Unavailable | Measure setup, comparison and control outcomes | All four cases passed on the final run. See measurements below. | Uncommitted | Corrected provider-wrapped route discovery and added a focused test. |
+| 2026-12-20 | Demo preparation | Document the recorded local sample and script | gpt-6.3-astra | Unavailable | Keep saved and live evidence distinct | Desktop and mobile images and a playable 26.12-second WebM are local. Hosted success and submission remain planned. | Uncommitted | User requested independent review and authorized hosted verification before release. |
+| 2026-12-20 | Final-read mitigation | Cross-check run details after preparing the view and verify the publisher source and PR again before writing | gpt-6.3-astra | Unavailable | Reduce the time in which stale evidence can be accepted | 16 focused browser and 17 publisher tests passed. Independent source re-review passed. Hosted checks remain pending. | Uncommitted | Review identified changes during final reads. Documented the remaining non-atomic window and manual PR recovery. |
+| 2026-12-19 | Freshness re-review | Recheck PR selection and replay identity after loading evidence and before posting a verdict | Unavailable | Unavailable | Prevent an older run from passing when GitHub shows a newer run, attempt, or qualifying PR | Four browser cases and two publisher cases failed before the fix. The local browser, unit, Action, lint and build checks passed afterward. | Uncommitted | Independent re-review confirmed verified screenshot bytes and base checks and identified the remaining selection and run races. User asked to preserve manual recovery and leave the changes available for another review. |
+| 2026-12-19 | Independent review fixes | Bind displayed evidence to its checksum, recheck the PR base, and give reviewers a way to request fresh evidence | Unavailable | Unavailable | Keep current evidence and PR verdicts tied to the checked PR state | Three browser regressions and one publisher regression reproduced on the snapshot. All local checks passed after the fixes. Hosted replay and follow-up review remain planned. | Uncommitted | Independent review identified unchecked displayed bytes, a stale waiting state after a base-only push, a base change during load, and a stale-base comment. User requested tests before fixes and a new independent review before publishing the fixes. |
 | 2026-12-19 | Dynamic report default | Verify the current PR before opening published evidence | gpt-6.2-sol | Unavailable | Show current evidence and clearly explain waiting or unavailable states | Local tests and preview passed. Hosted deployment remains unverified. | Uncommitted | User requested an explicit sample, accurate freshness limits, and documentation only during independent code review. |
 | 2026-12-19 | README | Explain Ripple, show the live example, and document local setup and benchmark limits | gpt-6.2-sol | Unavailable | Give new readers a verified starting point | Live links, clone steps, lint, 49 tests and both builds verified. | Uncommitted | User approved the README and requested clone and cd steps, evidence details, and a file scan before any commit. |
 | 2026-12-18 | Capture route and settling | Attribute evidence to the displayed route and wait for pending network and render activity | gpt-6.2-sol | Unavailable | Unavailable | All 19 frozen cases reran. C03 was safe and the B11 timing flag disappeared. C04 timed out on head navigation. | Uncommitted | User asked to preserve v1, compare against frozen inputs, and retain B11, B06 and B12 as known limits. |
@@ -324,3 +334,116 @@ Verification ran in the uncommitted codex/plain-language-readme worktree, based 
 | Hosted dynamic default | Planned | Requires deployment and a new qualifying publication with freshness metadata. |
 
 The README preserves the recorded benchmark counts and the separate C04 retry. The documentation update made no changes to the implementation under independent review.
+
+## Independent review fixes
+
+The initial README and dynamic Overview were committed and pushed as f6bf621 after scanning the intended diff. The local review fixes below are uncommitted on the same branch. Checks ran from the Ripple worktree root. Browser and publisher tests used GitHub and Pages fixtures.
+
+| Check | Exit | Observed result |
+| --- | --- | --- |
+| npm.cmd run test:report -- --project desktop --grep "rejects screenshot\|base-only update\|base changes during" | 1 | Before the fixes, three tests failed. A changed PNG was accepted, the stale-base state offered no replay link, and a moving base did not suppress the verified badge. |
+| python -B -m unittest discover -s packages/action/test -p test_publish.py -k base_moves | 1 | Before the fix, a base change during comment preparation still produced a verdict POST. |
+| npm.cmd run lint | 0 | Angular diagnostics, benchmark script syntax and whitespace checks passed. |
+| npm.cmd test | 0 | 45 Node tests and four Angular tests passed. |
+| python -B -m unittest discover -s packages/action/test | 0 | 14 publisher and Pages tests passed, including checks for stale and missing base proof in comments. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Four Action adapter tests passed. |
+| npm.cmd run test:report | 0 | 46 Chromium tests passed across desktop and mobile, using port 4222 to leave the existing preview running. Checks included the bytes used by the rendered image, checksum rejection, base-only refresh guidance and a base change during load. |
+| npm.cmd run build | 0 | Booking and Overview production builds passed. |
+| Hosted replay and Pages publication | Planned | A real PR edit and its publication have yet to be checked on GitHub. |
+| Independent follow-up review | Planned | Fixes are available in the worktree. |
+
+After a base-only update, a reviewer with edit access can save a PR description edit while retaining the intent or update the PR branch to trigger a fresh replay. Base-only pushes do not automatically start a replay. Freshness is checked during load and before a new verdict is posted. Existing comments and explicit links can still show historical evidence. The benchmark and its recorded limitations were unchanged.
+
+
+## Freshness re-review
+
+Checks ran from the same Ripple worktree rooted at the pushed snapshot f6bf621, with the prior review fixes still uncommitted. Tests use fixtures to introduce changes during PNG fetches and during the GitHub comment lookup.
+
+| Check | Exit | Observed result |
+| --- | --- | --- |
+| npm.cmd run test:report -- --project desktop --grep "withholds superseded" | 1 | Before the fix, four tests failed. The page accepted a superseded retry, a new run, or an older PR, and it skipped the final run lookup that would have returned HTTP 503. |
+| python -B -m unittest discover -s packages/action/test -p test_publish.py -k starts_during_comment_lookup | 1 | Before the fix, two tests failed. The old run posted a new verdict during a retry and patched a verdict after another run queued. |
+| npm.cmd run lint | 0 | Angular diagnostics, benchmark script syntax and Git whitespace checks passed. |
+| npm.cmd test | 0 | 45 Node and four Angular tests passed. |
+| python -B -m unittest discover -s packages/action/test | 0 | 16 publisher and Pages tests passed. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Four Action adapter tests passed. |
+| npm.cmd run test:report | 0 | 54 Chromium tests passed across desktop and mobile using port 4222. The four new cases passed on both sizes, and the checksum and displayed-byte regressions still passed. |
+| npm.cmd run build | 0 | Booking and Overview production builds passed. |
+
+The Overview reselects the newest qualifying PR and rechecks the selected PR and latest run after verifying the evidence. The publisher checks again after comment lookup and before writing. These are separate GitHub API reads and there is no atomic check-and-write. Changes can occur after the latest relevant response, and GitHub can take time to reflect them. Existing comments and explicit links may show historical evidence. A PR edit is manual recovery. A hosted replay, Pages publication and independent follow-up review remain planned. All review fixes are uncommitted.
+
+
+## Final-read mitigation
+
+All commands ran at the worktree root with RIPPLE_REPORT_PORT set to 4222 for browser checks.
+
+| Check | Exit | Observed result |
+| --- | --- | --- |
+| npm.cmd run test:report -- --project desktop --grep detail-retry | 1 | Before the fix the Overview missed a retry visible on the individual run while the list still showed the original attempt. |
+| python -B -m unittest discover -s packages/action/test -k final_lookup_drift | 1 | Before the fix all three subcases wrote stale comments when the base, attempt or newest run changed during a late lookup. |
+| python -B -m unittest discover -s packages/action/test | 0 | 17 publisher and Pages tests passed after the fix. |
+| npm.cmd run test:report -- --grep "withholds\|defaults to evidence\|rejects screenshot" | 0 | 16 focused desktop and mobile cases passed, including verified image bytes and late run changes. |
+
+The verified view groups image evidence before the freshness checks, then checks PR selection and compares the run list with individual run details. The comment publisher checks the source run, refreshed list and PR again before writing. Any relevant update after its last read, or a change GitHub has yet to expose, can still outrun display or publication. These checks add API calls and may hit rate limits. PR editing remains manual recovery. Browser and publisher probes used fixtures.
+
+The interrupted run-Z5uNbo had 18 booking reports and no aggregate output. A fresh npm.cmd run benchmark started in run-d5yzch. The interrupted run cannot establish final counts.
+
+
+## Angular adapter and evidence pack
+
+The following checks ran at the Ripple worktree root. The replacement benchmark ran before the adapter extraction. Its measurement applies to the booking workflow at that point.
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| npm.cmd run benchmark | 0 | run-d5yzch completed in 584.42 seconds. The coordinator rescored 19 reports with the frozen expectations. Twelve bugs caught, B11 missed, B06 and B12 incomplete, all four controls safe, zero false alarms, three missed pairs and two extra pairs. |
+| npm.cmd run ripple -- --base HEAD --head HEAD | 0 | Exact-ref CLI smoke check selected zero affected routes. Actual identical replay requires --all. |
+| node --test packages/cli/test/check.test.ts | 0 | Six tests covered configuration, nested application folders, provider routing, parent routes, environment filtering, missing flows and wrong-screen coverage. |
+| node --test packages/tracer/test/trace.test.ts | 0 | 19 entries including configured route deletion. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Six tests including divergent merge-base selection, cross-route feedback and untrusted route labels. |
+| python -B -m unittest discover -s packages/action/test | 1 then 0 | Requiring an attempt broke historical direct render callers. Kept the optional rendering argument and supplied the actual attempt from publication. All 17 tests passed. |
+| npm.cmd run test:catalog | 1 | In case-d2zdb2, the identical case was clear and the title change had one intended finding. The scope assertion caught discovery falling back to both routes because provideRouter was inside a providers array. The tracer now recognizes that shape. |
+
+The local report and image fixtures in the browser tests exercise trust checks independently of GitHub. The PR workflow uses the analyzer on the base commit. The introducing PR therefore exercises the earlier booking analyzer. The replay token grants read access only. The checked-out builds still execute code and require disposable infrastructure without secrets.
+
+The coordinator verified playback of the local sample recording. The local files under test-results/release are local-sample-desktop.png, local-sample-mobile.png and local-sample.webm. See the [demo script](DEMO.md). No hosted verification or submission was performed.
+
+
+## Final local checks after adapter review
+
+The coordinator ran the following commands from the worktree root. Some checks overlapped the catalog measurements. Timings are observations from a shared machine.
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| npm.cmd run lint | 0 | Angular diagnostics, benchmark syntax and whitespace checks passed. |
+| npm.cmd test | 0 | 52 Node and four Angular tests passed. |
+| python -B -m unittest discover -s packages/action/test | 0 | 17 tests passed. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Six adapter tests passed. |
+| npm.cmd run test:report | 0 | 56 Chromium cases across desktop and mobile, RIPPLE_REPORT_PORT=4222. |
+| npm.cmd run build | 0 | Booking and Overview production builds passed. |
+| node packages/action/src/analyze.mjs <temporary-output-directory> | 0 | A synthetic PR event at f6bf621 for both revisions produced matching summary revisions and explicitly reported zero journeys. |
+| node <ripple>/packages/cli/src/check.ts --config ripple.json --base HEAD~1 --head HEAD --intent /a | 0 | A temporary external repository with a documentation edit selected zero routes and recorded both exact revisions. |
+| Same external command with --all | 2 | Intentionally missing journey produced an incomplete report with the route marked not checked. |
+
+The independent trust reviewer cleared the nested application folder and route-parent fixes. The earlier review also confirmed displayed image verification and checks for superseded replay attempts. These results do not establish atomic freshness or live GitHub behavior.
+
+## Catalog and release verification
+
+On 20 December 2026 the coordinator took over as sole writer after the implementation agent stopped. The earlier catalog run case-IYtKLg saved four measurements before its exit status became unavailable. The final command used the stronger route, revision, screenshot and coverage assertions. All commands ran at the Ripple worktree root.
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| npm.cmd run test:flows | 0 | 10 booking browser cases passed in 27.6 seconds. |
+| npm.cmd run ripple -- --base HEAD --head HEAD --all | 0 | Both revisions resolved to f6bf621. All four booking routes passed on each build, with zero findings in run-aAcu6w. |
+| npm.cmd run test:catalog | 0 | All four cases passed in case-bqFb5z. Automated fixture setup took 32.04 seconds, including the locked install. |
+| Playwright Chromium public sample check | 0 | Four cards, two screens with possible side effects. The deployed sample lacked the local label. The public root and sample JSON returned HTTP 200. |
+
+| Catalog case | Compiler seconds | Ripple seconds | Observed result |
+| --- | ---: | ---: | --- |
+| Identical | 1.49 | 95.26 | Both routes checked. Zero findings. |
+| Intended title | 1.83 | 92.76 | Only /catalog checked. One intended visual change. |
+| Shared price | 1.72 | 94.25 | One intended catalog change and two basket checkpoints with an outside-intent visual change. |
+| Interrupted checkout | 1.59 | 99.73 | Base basket passed. Head basket errored after the subtotal. Both subtotal and flow-error screenshots survived. The verdict was incomplete. |
+
+The new fixture had no prior browser suite. Its baseline was Angular compilation with ngc -p tsconfig.json --noEmit. All four builds compiled. The compiler missed the single shared regression and Ripple caught it. Both had zero false alarms on the two controls. The interrupted case is counted separately. Setup excludes human integration time. This exercise measures a small local fixture using the workspace lockfile. The completed frozen benchmark predates adapter extraction.
+
+The [public sample](https://sugavanesh12.github.io/ripple/?report=replay/report.json) is historical evidence. Verification of a deployed current PR, refresh on a changed attempt, and live comment publication remain planned. No deployment or submission was performed.

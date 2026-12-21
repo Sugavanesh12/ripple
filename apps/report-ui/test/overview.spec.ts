@@ -172,7 +172,7 @@ const prBody = 'ripple-intent: /booking/step-2';
 
 async function currentFixture(page: Page, {
   mode = 'current',
-}: {mode?: 'current' | 'pending' | 'failed-run' | 'no-index' | 'legacy' | 'attempt' | 'edited' | 'stale-head' | 'stale-base' | 'checksum' | 'index-error' | 'github-error' | 'no-pr'} = {}) {
+}: {mode?: 'current' | 'pending' | 'failed-run' | 'no-index' | 'legacy' | 'attempt' | 'edited' | 'stale-head' | 'stale-base' | 'checksum' | 'image-checksum' | 'base-race' | 'retry-race' | 'detail-retry' | 'new-run-race' | 'new-pr-race' | 'run-recheck-error' | 'index-error' | 'github-error' | 'no-pr'} = {}) {
   const older = {number:17, state:'open', body:prBody, head:{sha:fixtureHead, ref:'older', repo:githubRepo},
     base:{sha:'b'.repeat(40), ref:'main', repo:githubRepo}};
   const current = {...older, number:21, head:{...older.head, ref:'newest'}};
@@ -189,13 +189,31 @@ async function currentFixture(page: Page, {
     base:mode === 'stale-base' ? 'a'.repeat(40) : older.base.sha,
     bodyDigest:sum(mode === 'edited' ? prBody + ' old' : prBody), files};
   const requested: string[] = [];
+  let loadingImages = false;
   await page.route('https://api.github.com/**', route => {
     const url = new URL(route.request().url());
     requested.push(url.pathname);
     if (mode === 'github-error') return route.fulfill({status:403});
-    if (url.pathname.endsWith('/pulls')) return route.fulfill({json:mode === 'no-pr' ? [fork] : [fork,current,older]});
+    if (url.pathname.endsWith('/pulls')) {
+      const pulls = [fork,current,older];
+      if (loadingImages && mode === 'new-pr-race') {
+        pulls.unshift({...current, number:26, head:{...current.head, ref:'opened-during-load'}});
+      }
+      return route.fulfill({json:mode === 'no-pr' ? [fork] : pulls});
+    }
+    if (url.pathname.endsWith('/pulls/21')) return route.fulfill({json:mode === 'base-race'
+      ? {...current, base:{...current.base, sha:'a'.repeat(40)}} : current});
+    if (url.pathname.endsWith('/actions/runs/107')) {
+      return route.fulfill({json:mode === 'detail-retry' ? {...newestRun, run_attempt:2} : newestRun});
+    }
     if (url.searchParams.get('branch') !== 'newest') throw Error('Selected a different PR');
-    return route.fulfill({json:{total_count:2, workflow_runs:[olderRun,newestRun]}});
+    const workflow_runs = [olderRun,newestRun];
+    if (loadingImages) {
+      if (mode === 'retry-race') workflow_runs[1] = {...newestRun, run_attempt:2, status:'in_progress'};
+      if (mode === 'new-run-race') workflow_runs.push({...newestRun, id:108, run_number:8, status:'queued'});
+      if (mode === 'run-recheck-error') return route.fulfill({status:503});
+    }
+    return route.fulfill({json:{total_count:workflow_runs.length, workflow_runs}});
   });
   await page.route('**/reports/index.json', route => {
     if (mode === 'no-index') return route.fulfill({status:404});
@@ -207,7 +225,12 @@ async function currentFixture(page: Page, {
     const url = new URL(route.request().url());
     const file = url.pathname.slice('/reports/pr-21/'.length);
     requested.push(file);
-    return route.fulfill({path:join('apps/report-ui/public/replay', file)});
+    const path = join('apps/report-ui/public/replay', file);
+    if (file.endsWith('.png')) loadingImages = true;
+    if (mode === 'image-checksum' && file.endsWith('.png')) {
+      return route.fulfill({contentType:'image/png', body:Buffer.concat([readFileSync(path), Buffer.from([1])])});
+    }
+    return route.fulfill({path});
   });
   return requested;
 }
@@ -217,9 +240,61 @@ test('defaults to evidence for the newest qualifying PR and identifies what was 
   await page.goto('/');
   await expect(page.getByText('PR #21 · verified at load')).toBeVisible();
   await expect(page.locator('.card')).toHaveCount(4);
-  await expect(page.locator('.card img').first()).toHaveAttribute('src', /pr-21\/assets\/.*\?evidence=[a-f0-9]{64}$/);
+  const image = page.locator('.card img').first();
+  await expect(image).toHaveAttribute('src', /^blob:/);
+  const actual = await image.evaluate(async (img: HTMLImageElement) =>
+    Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())));
+  const checksums = readdirSync('apps/report-ui/public/replay/assets')
+    .map(name => sum(readFileSync(join('apps/report-ui/public/replay/assets', name))));
+  expect(checksums).toContain(sum(Buffer.from(actual)));
   await expect(page.getByRole('link',{name:'Open the sample report'})).toHaveAttribute('href','?report=replay/report.json');
 });
+
+test('rejects screenshot bytes that disagree with their published checksum', async ({page}) => {
+  await currentFixture(page, {mode:'image-checksum'});
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('Image checksum does not match');
+  await expect(page.getByText('PR #21 · verified at load')).toHaveCount(0);
+  await expect(page.locator('.card img')).toHaveCount(0);
+});
+
+test('offers a fresh replay when a base-only update leaves old evidence', async ({page}) => {
+  await currentFixture(page, {mode:'stale-base'});
+  await page.goto('/');
+  await expect(page.getByRole('link',{name:'Open PR #21'}))
+    .toHaveAttribute('href','https://github.com/sugavanesh12/ripple/pull/21');
+  await expect(page.getByText(/Edit the PR description/)).toBeVisible();
+  await expect(page.getByText('PR #21 · verified at load')).toHaveCount(0);
+  await page.unrouteAll();
+  await currentFixture(page);
+  await page.reload();
+  await expect(page.getByText('PR #21 · verified at load')).toBeVisible();
+});
+
+test('withholds the verified badge if the base changes during initial load', async ({page}) => {
+  await currentFixture(page, {mode:'base-race'});
+  await page.goto('/');
+  await expect(page.getByText(/The base changed while the report was opening/)).toBeVisible();
+  await expect(page.getByText('PR #21 · verified at load')).toHaveCount(0);
+  await expect(page.locator('.card')).toHaveCount(0);
+});
+
+for (const [mode, message] of [
+  ['detail-retry', 'The latest Ripple check changed while the report was opening.'],
+  ['retry-race', 'The latest Ripple check changed while the report was opening.'],
+  ['new-run-race', 'The latest Ripple check changed while the report was opening.'],
+  ['new-pr-race', 'The newest qualifying PR changed while the report was opening.'],
+  ['run-recheck-error', 'GitHub could not verify current PR evidence (HTTP 503).'],
+] as const) {
+  test('withholds superseded or unverifiable evidence after images start loading: '+mode, async ({page}) => {
+    const requested = await currentFixture(page, {mode});
+    await page.goto('/');
+    await expect(page.getByText(message, {exact:false})).toBeVisible();
+    expect(requested.some(path => path.endsWith('.png'))).toBe(true);
+    await expect(page.getByText(/verified at load/)).toHaveCount(0);
+    await expect(page.locator('.card')).toHaveCount(0);
+  });
+}
 
 for (const [mode, message] of [
   ['no-pr','No qualifying open pull requests.'],

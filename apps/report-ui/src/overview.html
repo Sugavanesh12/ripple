@@ -68,4 +68,8 @@
 @for(item of d.report.diagnostics;track $index){<p>{{item.message}} {{item.nextAction}}</p>}
 <a [href]="d.source.rawUrl">View raw report ({{d.report.findings.length}} findings)</a></details>
 }@else if(busy()){<p role="status">Opening report…</p>}
-@else if(empty() && !error()){<p role="status">{{empty()}}</p>}</main>
+@else if(!error() && empty(); as status){
+<p role="status">{{status.message}}</p>
+@if(status.refresh; as refresh){
+<p><a [href]="refresh.url">Open PR #{{refresh.pr}}</a>. Edit the PR description and keep the intended routes, or update the PR branch, to run Ripple against the current base. Reload this page after the evidence is published.</p>
+}}</main>

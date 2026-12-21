@@ -4,6 +4,8 @@ A change meant for one screen can show up somewhere else. In the demo, a change 
 
 **Ripple finds changes. You decide whether they’re correct.**
 
+The local Angular adapter is a source-based prototype. This worktree includes a booking configuration and a second small catalog fixture. The public sample opened on 20 December 2026 with four cards and two screens flagged. The hosted version lacked the local sample label. The current-evidence view still needs verification after deployment.
+
 ## Try the demo
 
 Open the [explicit sample report](https://sugavanesh12.github.io/ripple/?report=replay/report.json) and expand the card for `/booking/step-4`. The bundled example shows **Total due** rising from **£120 to £130**. Steps 2 and 3 were declared intended in that example, so Ripple flags the changes on steps 1 and 4 for review.
@@ -14,9 +16,13 @@ The hosted smoke test shows what a reviewer sees on an actual pull request. A on
 
 In this branch's local preview, the home page checks the newest open pull request from this repository targeting `main`. It opens a published report only when it matches the current base and head commits, PR description, and latest successful replay attempt. If the newest PR is waiting for evidence, the Overview says so. It also explains when there is no qualifying PR, the latest replay failed, or current evidence could not be verified.
 
-The Overview checks freshness when the page loads. It depends on GitHub's public API and the published report index. A new commit, base update, PR description edit, or replay attempt needs matching published evidence. Older reports without freshness metadata can still open through an explicit link while retained. The sample is always available as an explicit choice.
+After verifying the report and every referenced image and grouping duplicate evidence, the Overview rechecks which PR qualifies and the selected PR details. It then checks the latest workflow listing against the individual replay ID, attempt and status. A changed or unavailable result keeps the verified badge and evidence off the Overview. When it shows evidence, the images are made from the bytes that passed the checksum check. Older retained reports can still open through an explicit link. The sample is available as an explicit choice.
 
-This behavior was verified locally on the feature branch. Deployment of the dynamic default to GitHub Pages has yet to be verified. The hosted PR #9 example above demonstrates the existing direct-link workflow.
+A push to `main` alone can leave a PR waiting for current evidence. **Open PR** is a manual recovery link. Save an actual edit to the PR description while keeping the intended routes, or update the PR branch, to start a new comparison. GitHub's **Re-run jobs** reuses the original event. The report compares the PR head with its merge base, so bring the PR branch up to date to test the PR together with newer changes from `main`. After looking up existing comments, the publisher rechecks the PR and confirms the source is still the latest completed replay attempt before posting a verdict. An existing comment or explicit link may still show historical evidence. [GitHub PR events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request) · [GitHub rerun behavior](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)
+
+The label **verified at load** reflects GitHub's responses during those final checks. The API reads, the browser render and a GitHub comment write happen separately. GitHub can reflect updates late. A new PR, base change or retry can still arrive after the relevant API read and before display or publication. These checks cannot guarantee atomic freshness. Reload the Overview to check again.
+
+The feature worktree was checked locally with browser and publisher fixtures for GitHub and Pages. Deployment and the replay requested by a PR edit have yet to be verified on GitHub Pages. The hosted PR #9 example above demonstrates the existing direct-link workflow.
 
 ## How it works
 
@@ -47,20 +53,51 @@ Open the [local Overview](http://127.0.0.1:4221/) for the current-evidence check
 | `npm run test:report` | Tests the report on desktop and mobile viewports. |
 | `npm run benchmark` | Runs the frozen cases and writes a results table and reports under `test-results/benchmark/`. |
 
-To replay your own committed booking change, use two revisions that build. Run these commands from a feature branch in PowerShell.
+## Compare two commits
 
-```powershell
-npm.cmd run --silent trace -- origin/main HEAD | Set-Content -Encoding utf8 trace.json
-npm.cmd run capture:booking -- trace.json "ripple-intent: /booking/step-4"
+Run from a trusted checkout with the adapter changes. The local command resolves both refs to exact commits. The first example compares a feature branch to the tip of main. The second forces all known routes even when both revisions are identical.
+
+```sh
+npm run ripple -- --base origin/main --head HEAD --intent /booking/step-4
+npm run ripple -- --base HEAD --head HEAD --all
 ```
 
-Open the output folder printed by the capture command in the report app. Keep `report.json` beside its `assets/` folder. The command returns 0 for clear, 1 for review, or 2 for incomplete.
+Use one optional `--intent` route. A local check exits 0 for a completed comparison, including findings, and 2 on an incomplete check or tooling failure. Open the printed report's parent directory in the Overview and keep `report.json` beside `assets/`. An ordinary comparison of identical revisions can select zero routes. Use `--all` for an actual capture control. The older two-step booking commands remain available.
+
+## Adapt an Angular app
+
+1. Start with a trusted npm workspace that has Git history, a lockfile and an Angular CLI application producing a static browser directory with `index.html`. Both commits must build with `npm ci --ignore-scripts`. Install Ripple's locked dependencies and Chromium in its own checkout.
+2. Copy the example configuration and journey module to the target application's repository root. Set `project` to the Angular project name and `output` to its relative browser directory. List every concrete screen path in `routes`. Set `journeys` to a trusted JavaScript or Node-compatible TypeScript module inside that checkout. [Example config](examples/catalog/ripple.json) and [example journeys](examples/catalog/journeys.mjs)
+3. Export `prepare(page)` to fix time and stub network data. Export `flows` keyed by route. Reuse navigation and interaction functions from selected Playwright tests and adapt them to `run(page, checkpoint)`. Declare each named checkpoint and capture the configured screen before leaving it. Ripple adds a final checkpoint. Missing flows, failed steps and journeys that capture only other screens leave coverage incomplete. Ripple does not discover test suites automatically.
+4. In the target repository, run the following command, replacing the relative Ripple location and route as needed. `--config` defaults to `ripple.json`. Use `npm run test:catalog` from Ripple's root to reproduce the small two-screen experiment with temporary Git history and the existing locked workspace dependencies.
+
+```sh
+node ../ripple/packages/cli/src/check.ts --config ripple.json --base HEAD~1 --head HEAD --intent /catalog
+```
+
+The adapter handles Angular static output, fixed paths and one configured project per comparison. Apps with authentication, server rendering, parameterized routes or external services need additional preparation. The tracer combines discovered and configured routes and falls back to all known routes on uncertainty. An incomplete inventory can leave unseen screens outside that fallback.
+
+## PR checks and trust
+
+The read-only replay checks out the PR base and verifies the fetched PR head SHA. It compares the exact merge base against that head. Its job summary lists route coverage, outside-intent and intended counts, and the report artifact includes available screenshots. Changes and interrupted journeys are informational. Tooling failures can fail the job. The introducing PR uses the analyzer already on its base, so the new configuration takes effect once available on the base branch.
+
+Treat the configuration, journey code and dependencies in the checkout that invokes Ripple as trusted. A comparison executes application build code from both revisions. Run unfamiliar changes on an isolated disposable runner without credentials or confidential files. The build environment filters inherited variables, which cannot sandbox arbitrary code. The replay uses read-only repository access and disables persisted checkout credentials. The separate comment publisher identifies the run and attempt, and public Pages publication is restricted to the booking demo. Screenshots, request bodies and console output can contain sensitive information. Use only mock data here.
+
+## What the catalog exercise showed
+
+The second Angular app has a catalog and a basket. Run `npm run test:catalog` to build the fixture, create isolated Git revisions and run the four checks. Automated setup took 32.04 seconds on the verification machine. Angular compilation passed all four cases in 1.49 to 1.83 seconds each. Ripple took 92.76 to 99.73 seconds per case including dependency installation, builds and replay.
+
+Identical builds produced zero differences. A catalog title edit affected only the intended screen. A shared price edit from 12 to 15 also changed the basket, which Ripple flagged. When the checkout action disappeared, Ripple kept the subtotal and failure screenshots and marked the comparison incomplete.
+
+The fixture had no existing browser suite. Compilation alone missed the shared regression. Ripple caught that one regression and raised zero false alarms on the two controls. These timings exclude writing the adapter. [Measurements and limitations](docs/EVIDENCE.md#catalog-and-release-verification)
 
 ## Benchmark and limits
 
 The benchmark uses **15 planted regressions and four safe controls** in the mock booking app. The two original runs each caught **12 of 15** and flagged one safe control. The after-fix run also caught **12 of 15**, with one completed miss, two incomplete bugs, and zero false alarms. Three safe controls passed. The fourth timed out and passed a separate retry. The results table preserves both outcomes. [Results and case-by-case notes](benchmark/RESULTS.md) · [Frozen expectations](benchmark/expectations.json)
 
 Ripple sees what the recorded flows exercise. The benchmark missed a reset bug behind an unclicked button. Two other cases interrupted the flow before their evidence could be paired. These measurements apply to this demo and its flows. [Benchmark setup](benchmark/README.md)
+
+A later verification completed all 19 cases in 584.42 seconds. Ripple caught 12 bugs, missed B11, and left B06 and B12 incomplete. All four controls were clean. The historical runs and C04 retry remain in the original results. [Verification notes](docs/EVIDENCE.md) and [demo script](docs/DEMO.md)
 
 ## How Codex was used
 

@@ -21,7 +21,7 @@ export function changes(repo: string, base: string, head: string) {
 }
 
 export function ignored(path: string) {
-  return /(^|\/)(docs|tests?|__tests__|flows)(\/|$)|\.(spec|test)\.[cm]?[jt]sx?$|\.(md|mdx|rst)$|(^|\/)(playwright\.config\.[cm]?[jt]s|tsconfig\.spec\.json)$/i.test(path);
+  return /^(docs|flows)(\/|$)|(^|\/)(tests?|__tests__)(\/|$)|\.(spec|test)\.[cm]?[jt]sx?$|\.(md|mdx|rst)$|(^|\/)(playwright\.config\.[cm]?[jt]s|tsconfig\.spec\.json)$/i.test(path);
 }
 
 // Read immutable blobs directly. Git paths may contain whitespace or newlines.

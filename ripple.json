@@ -1,0 +1,6 @@
+{
+  "project": "booking",
+  "output": "dist/booking/browser",
+  "routes": ["/booking/step-1", "/booking/step-2", "/booking/step-3", "/booking/step-4"],
+  "journeys": "flows/booking-adapter.ts"
+}
