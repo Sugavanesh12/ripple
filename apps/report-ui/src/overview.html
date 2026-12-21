@@ -4,8 +4,10 @@
 <input #picker type="file" webkitdirectory multiple hidden (change)="selectFolder(picker)"></div></header>
 <main id="main" tabindex="-1" class="wrap">
 <p class="help" id="folder-help">Extract the report ZIP, then select its folder.</p>
-<div class="title"><h1>Report overview</h1>@if(sample()){<span class="sample">Planted-bug sample</span>}</div>
-<p class="intro">Ripple compares screens before and after a code change and flags differences outside your intended routes.</p>
+<div class="title"><h1>Report overview</h1>@if(sample()){<span class="sample">Planted-bug sample</span>}
+@else if(currentPr(); as pr){<span class="sample">PR #{{pr}} · verified at load</span>}</div>
+<p class="intro">Ripple compares screens before and after a code change and flags differences outside your intended routes.
+@if(!sample()){ <a href="?report=replay/report.json">Open the sample report</a>}</p>
 @if(error()){<p role="alert" class="alert"><b>Check incomplete.</b> {{error()}}</p>}
 @if(data(); as d){
 @let v = d.view;
@@ -65,4 +67,9 @@
 <h3>Raw findings</h3>@for(f of d.report.findings;track $index){<details><summary>Finding {{$index+1}} · {{f.route}} · {{signals[f.signal]}}</summary><pre>{{f | json}}</pre></details>}
 @for(item of d.report.diagnostics;track $index){<p>{{item.message}} {{item.nextAction}}</p>}
 <a [href]="d.source.rawUrl">View raw report ({{d.report.findings.length}} findings)</a></details>
-}@else if(busy()){<p role="status">Opening report…</p>}</main>
+}@else if(busy()){<p role="status">Opening report…</p>}
+@else if(!error() && empty(); as status){
+<p role="status">{{status.message}}</p>
+@if(status.refresh; as refresh){
+<p><a [href]="refresh.url">Open PR #{{refresh.pr}}</a>. Edit the PR description and keep the intended routes, or update the PR branch, to run Ripple against the current base. Reload this page after the evidence is published.</p>
+}}</main>

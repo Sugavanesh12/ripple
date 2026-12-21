@@ -65,6 +65,16 @@ test('trace committed changes using route ownership from both revisions', async 
       }
     }
   });
+  await t.test('a configured inventory cannot hide a statically removed route', () => {
+    git('checkout','-q','--detach',base);
+    write('angular.json',JSON.stringify({projects:{store:{projectType:'application'}}}));
+    git('add','.'); git('commit','-qm','configured');
+    const configured = git('rev-parse','HEAD');
+    write('routes.ts',"import { B } from './b'; export const routes = [{path:'b',component:B}];");
+    git('add','.'); git('commit','-qm','remove routes');
+    const result = trace({repo,project:'store',baseSha:configured,headSha:'HEAD',routeInventory:['/a','/b','/c']});
+    assert.deepEqual(result.routes.map(r => [r.route,r.existsOn]),[['/a','base'],['/b','both'],['/c','base']]);
+  });
   await t.test('lazy child tables retain their parent URL', () => {
     git('checkout','-q','--detach',base);
     write('routes.ts',"export const routes=[{path:'account',loadChildren:()=>import('./child-routes').then(m=>m.routes)}]");

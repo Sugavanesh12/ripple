@@ -21,15 +21,16 @@ class PublisherTest(unittest.TestCase):
     def setUp(self):
         self.repository = "example/ripple"
         self.sha = "a" * 40
+        self.base = "c" * 40
         self.summary = {"version":1, "pr":2, "head":self.sha,
-                        "bodyDigest":hashlib.sha256(b"intent").hexdigest(),
+                        "base":self.base, "bodyDigest":hashlib.sha256(b"intent").hexdigest(),
                         "verdict":"review", "routes":4, "checked":4, "possible":1, "intended":0}
         self.repo = {"id":17}
         self.event = {"repository":self.repo, "workflow_run":{"id":41, "run_attempt":1}}
-        self.run = {"event":"pull_request", "workflow_id":5, "status":"completed", "conclusion":"success",
+        self.run = {"id":41, "event":"pull_request", "workflow_id":5, "status":"completed", "conclusion":"success",
                     "repository":self.repo, "head_repository":self.repo, "run_attempt":1,
                     "head_sha":self.sha, "head_branch":"feature", "run_number":10, "pull_requests":[{"number":2}]}
-        self.pr = {"number":2, "state":"open", "body":"intent", "base":{"repo":self.repo},
+        self.pr = {"number":2, "state":"open", "body":"intent", "base":{"repo":self.repo, "sha":self.base},
                    "head":{"repo":self.repo, "sha":self.sha, "ref":"feature"}}
         self.artifacts = [{"name":"ripple-" + kind + "-1", "id":i, "expired":False, "size_in_bytes":256}
                           for i, kind in [(101,"report"), (102,"summary")]]
@@ -47,7 +48,7 @@ class PublisherTest(unittest.TestCase):
             "/pulls/2":self.pr,
             "/actions/runs/41/artifacts?per_page=100":{"artifacts":self.artifacts},
             f"/actions/workflows/ripple.yml/runs?event=pull_request&head_sha={self.sha}&per_page=100":
-                {"total_count":len(self.newer), "workflow_runs":self.newer},
+                {"total_count":1 + len(self.newer), "workflow_runs":[self.run, *self.newer]},
             "/issues/2/comments?per_page=100&page=1":self.comments,
         }[path]
 
@@ -60,6 +61,7 @@ class PublisherTest(unittest.TestCase):
         self.publish()
         path, method, body = self.writes[-1]
         self.assertEqual((path, method), ("/issues/2/comments", "POST"))
+        self.assertIn("Snapshot from run 41, attempt 1", body)
         self.assertIn("/actions/runs/41)", body)
         self.assertIn("/actions/runs/41/artifacts/101)", body)
         self.comments += [{"id":9,"body":body,"user":{"login":"github-actions[bot]"}}]
@@ -74,17 +76,89 @@ class PublisherTest(unittest.TestCase):
 
     def test_passes_only_verified_evidence_to_hosting_and_links_after_deploy(self):
         self.repository = "Sugavanesh12/ripple"
+        self.summary["base"] = self.pr["base"]["sha"] = "c" * 40
         collected = []
         download = lambda _, artifact: archive(self.summary)
         publish(self.event, "https://example.test", self.repository, self.api, download,
                 collect=lambda *args: collected.append(args))
-        self.assertEqual(collected, [(2, 41, self.sha, self.artifacts[0])])
+        self.assertEqual(collected, [(2, 41, self.sha, self.artifacts[0], {
+            "head": self.sha, "base": "c" * 40, "attempt": 1, "bodyDigest": self.summary["bodyDigest"]
+        })])
         self.assertEqual(self.writes, [])
+        self.pr["base"]["sha"] = "d" * 40
+        publish(self.event, "https://example.test", self.repository, self.api, download,
+                collect=lambda *args: self.fail("Outdated base was published"))
+        self.pr["base"]["sha"] = self.summary["base"]
         publish(self.event, "https://example.test", self.repository, self.api, download, hosted_pr="3")
         self.assertNotIn("See full evidence", self.writes[-1][2])
         publish(self.event, "https://example.test", self.repository, self.api, download, hosted_pr="2")
         self.assertIn("See full evidence](https://sugavanesh12.github.io/ripple/?report=reports/pr-2/report.json)",
                       self.writes[-1][2])
+
+    def test_skips_verdict_if_base_moves_before_comment_write(self):
+        self.summary["base"] = self.pr["base"]["sha"] = "c" * 40
+
+        def api(*args):
+            if args[1].startswith("/issues/2/comments?"):
+                self.pr = {**self.pr, "base": {**self.pr["base"], "sha": "d" * 40}}
+            return self.api(*args)
+
+        publish(self.event, "https://example.test", self.repository, api,
+                lambda _, artifact: archive(self.summary), hosted_pr="2")
+        self.assertEqual(self.writes, [])
+
+    def test_skips_if_retry_starts_during_comment_lookup(self):
+        def api(*args):
+            if args[1].startswith("/issues/2/comments?"):
+                self.run = {**self.run, "run_attempt":2, "status":"in_progress", "conclusion":None}
+            return self.api(*args)
+
+        publish(self.event, "https://example.test", self.repository, api,
+                lambda _, artifact: archive(self.summary))
+        self.assertEqual(self.writes, [])
+
+    def test_skips_if_new_run_starts_during_comment_lookup(self):
+        self.comments = [{"id":9, "body":MARKER+"\nOld verdict", "user":{"login":"github-actions[bot]"}}]
+
+        def api(*args):
+            if args[1].startswith("/issues/2/comments?"):
+                self.newer = [{**self.run, "id":42, "run_number":11, "status":"queued", "conclusion":None,
+                               "pull_requests":[]}]
+            return self.api(*args)
+
+        publish(self.event, "https://example.test", self.repository, api,
+                lambda _, artifact: archive(self.summary))
+        self.assertEqual(self.writes, [])
+
+    def test_final_lookup_drift(self):
+        for change in ("base", "attempt", "new run"):
+            with self.subTest(change=change):
+                self.setUp()
+                looked_up_comments = False
+
+                def api(*args):
+                    nonlocal looked_up_comments
+                    if args[1].startswith("/issues/2/comments?"):
+                        looked_up_comments = True
+                    response = self.api(*args)
+                    if looked_up_comments and "/runs?event=" in args[1]:
+                        looked_up_comments = False
+                        if change == "base":
+                            self.pr = {**self.pr, "base":{**self.pr["base"], "sha":"d" * 40}}
+                        elif change == "attempt":
+                            self.run = {**self.run, "run_attempt":2}
+                        else:
+                            self.newer = [{**self.run, "id":42, "run_number":11}]
+                    return response
+
+                publish(self.event, "https://example.test", self.repository, api,
+                        lambda _, artifact: archive(self.summary))
+                self.assertEqual(self.writes, [])
+
+    def test_does_not_post_verdict_without_base_proof(self):
+        del self.summary["base"]
+        self.publish()
+        self.assertEqual(self.writes, [])
 
     def test_skips_fork_stale_head_and_edited_description(self):
         self.run["head_repository"] = {"id":18}
@@ -98,7 +172,7 @@ class PublisherTest(unittest.TestCase):
         self.assertEqual(self.writes, [])
 
     def test_skips_older_run_on_same_head_and_canceled_run(self):
-        self.newer = [{**self.run, "run_number":11}]
+        self.newer = [{**self.run, "id":42, "run_number":11}]
         self.publish()
         self.newer.clear()
         self.run["conclusion"] = "cancelled"

@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import {screenCards} from './screens';
+import {currentEvidence, type EvidenceStatus} from './current-evidence';
 import {JsonPipe} from '@angular/common';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {overview, type ReportV1} from './report';
@@ -36,33 +37,55 @@ class Overview {
     {key:'violations', label:'Accessibility violations'}
   ] as const;
   filename(path: string) { return path.split('#')[0].split('/').pop(); }
-  readonly sample = signal(!new URLSearchParams(location.search).has('report'));
+  readonly sample = signal(false);
+  readonly currentPr = signal<number | null>(null);
+  readonly empty = signal<EvidenceStatus | null>(null);
   readonly busy = signal(true);
   readonly signals = {visual: 'Screenshot', request: 'API request', console: 'Console error', axe: 'Accessibility', route: 'Route'};
   constructor() {
-    const path = new URLSearchParams(location.search).get('report') ?? 'replay/report.json';
-    void this.open(() => hostedReport(new URL(path, document.baseURI)), this.sample());
+    const path = new URLSearchParams(location.search).get('report');
+    if (path === null) {
+      void this.open(async () => {
+        const result = await currentEvidence(document.baseURI);
+        if ('message' in result) {
+          this.empty.set(result);
+          return;
+        }
+        return result;
+      });
+    } else {
+      void this.open(async () => {
+        const url = new URL(path, document.baseURI);
+        const sample = ['replay/report.json', 'sample/report.json', 'shared-state/report.json']
+          .some(file => url.pathname === new URL(file, document.baseURI).pathname);
+        return {source: await hostedReport(url), sample};
+      });
+    }
   }
 
   selectFolder(input: HTMLInputElement) {
     const files = Array.from(input.files ?? []);
     input.value = '';
-    if (files.length) void this.open(() => folderReport(files), false);
+    if (files.length) void this.open(async () => ({source: await folderReport(files)}));
   }
 
-  private async open(load: () => Promise<ReportSource>, sample: boolean) {
+  private async open(load: () => Promise<{source: ReportSource; pr?: number; sample?: boolean; ids?: Map<string, number>} | undefined>) {
     this.busy.set(true);
     this.error.set('');
     let pending: ReportSource | undefined;
     try {
-      const source = pending = await load();
+      const selected = await load();
+      if (!selected) return;
+      const source = pending = selected.source;
       const report = source.report;
-      const view = overview(report, await visualEvidenceIds(report, source.read));
+      const view = overview(report, selected.ids ?? await visualEvidenceIds(report, source.read));
       this.data()?.source.close();
       this.opened.set('');
       this.sourceIndex.set(0);
       this.data.set({report, view, source, cards:screenCards(report, view)});
-      this.sample.set(sample);
+      this.sample.set(selected.sample ?? false);
+      this.currentPr.set(selected.pr ?? null);
+      this.empty.set(null);
       pending = undefined;
     } catch (e) {
       this.error.set(e instanceof SyntaxError ? 'The report file contains invalid JSON.' :

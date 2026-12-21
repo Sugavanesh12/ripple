@@ -17,7 +17,7 @@ function literal(node?: Node) {
 
 function pathOf(source: SourceFile) { return source.getFilePath().slice(1); }
 
-export function buildGraph(files: Map<string,string>) {
+export function buildGraph(files: Map<string,string>, selected?: string) {
   const edges = new Map<string, Edge[]>();
   const routes = new Set<string>();
   const globals = new Set<string>();
@@ -38,7 +38,11 @@ export function buildGraph(files: Map<string,string>) {
   const roots: string[] = [];
   if (files.has('angular.json')) {
     const config = ts.parseConfigFileTextToJson('angular.json', files.get('angular.json')!).config;
-    for (const app of Object.values(config?.projects ?? {}) as any[]) {
+    const projects = config?.projects ?? {};
+    if (selected && (!Object.hasOwn(projects, selected) || projects[selected].projectType !== 'application')) {
+      throw Error('Unknown Angular application: ' + selected);
+    }
+    for (const app of (selected ? [projects[selected]] : Object.values(projects)) as any[]) {
       if (app.projectType === 'library') continue;
       if (app.sourceRoot) roots.push(app.sourceRoot + '/');
       const build = (app.architect ?? app.targets)?.build?.options;
@@ -132,7 +136,9 @@ export function buildGraph(files: Map<string,string>) {
     for (const array of source.getDescendantsOfKind(SyntaxKind.ArrayLiteralExpression)) {
       if (array.getElements().some(e => Node.isObjectLiteralExpression(e) && e.getProperty('path'))) {
         routeArrays.push({node:array,file});
-        if (array.getFirstAncestorByKind(SyntaxKind.ArrayLiteralExpression)) nestedArrays.add(array);
+        const parent = array.getParent();
+        const router = Node.isCallExpression(parent) && parent.getExpression().getText() === 'provideRouter';
+        if (!router && array.getFirstAncestorByKind(SyntaxKind.ArrayLiteralExpression)) nestedArrays.add(array);
       }
     }
   }
@@ -198,7 +204,11 @@ export function buildGraph(files: Map<string,string>) {
         } else issues.push({file,reason:'Computed component for '+route});
         add(anchor,'route',route);
       }
-      if (child) walk(child,route,[...parents,file],new Set([...visited,node]));
+      if (child) {
+        const owners = [...parents,file];
+        if (lazy || eager) owners.push(file + '#' + route);
+        walk(child,route,owners,new Set([...visited,node]));
+      }
     }
   }
   for (const {node} of routeArrays) if (!nestedArrays.has(node)) walk(node,'',[],new Set());

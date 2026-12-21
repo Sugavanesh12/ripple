@@ -82,7 +82,7 @@ def public_file(path, limit=LIMIT):
     return data
 
 
-def retain(site, candidate, fetch=public_file):
+def retain(site, candidate, fetch=public_file, *, proof=None):
     try:
         records = json.loads(fetch(MANIFEST, 512 * 1024))
     except urllib.error.HTTPError as exc:
@@ -101,13 +101,20 @@ def retain(site, candidate, fetch=public_file):
                        for name, digest in files.items())):
             raise ValueError("Invalid report index entry")
         seen.add(number)
+        if any(key in entry for key in ("attempt", "head", "base", "bodyDigest")):
+            if (not integer(entry.get("attempt"))
+                    or not isinstance(entry.get("head"), str) or not re.fullmatch(r"[a-f0-9]{40}", entry["head"])
+                    or not isinstance(entry.get("base"), str) or not re.fullmatch(r"[a-f0-9]{40}", entry["base"])
+                    or not isinstance(entry.get("bodyDigest"), str) or not DIGEST.fullmatch(entry["bodyDigest"])):
+                raise ValueError("Invalid report freshness metadata")
 
     contents = {}
     if candidate:
         number, run, contents = candidate
         previous = next((row for row in records if row["pr"] == number), None)
-        if previous is None or previous["run"] <= run:
-            entry = {"pr": number, "run": run, "files": {
+        previous_version = (previous["run"], previous.get("attempt", 0)) if previous else (0, 0)
+        if previous_version <= (run, (proof or {}).get("attempt", 0)):
+            entry = {"pr": number, "run": run, **(proof or {}), "files": {
                 name: hashlib.sha256(data).hexdigest() for name, data in contents.items()
             }}
             records = [entry] + [row for row in records if row["pr"] != number]
@@ -136,9 +143,10 @@ def stage(site, event, api, repository, fetch=public_file):
     if repository.casefold() != DEMO_REPOSITORY.casefold():
         return None
     candidate = None
+    proof = None
 
-    def collect(number, run_id, head, artifact):
-        nonlocal candidate
+    def collect(number, run_id, head, artifact, revision):
+        nonlocal candidate, proof
         if not integer(artifact.get("size_in_bytes"), 1, LIMIT):
             return
         try:
@@ -147,10 +155,11 @@ def stage(site, event, api, repository, fetch=public_file):
             print("Demo report artifact rejected")
             return
         candidate = number, run_id, files
+        proof = revision
 
     if "workflow_run" in event:
         publish(event, api, repository, collect=collect)
-    return retain(site, candidate, fetch)
+    return retain(site, candidate, fetch, proof=proof)
 
 
 if __name__ == "__main__":

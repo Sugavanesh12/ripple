@@ -66,6 +66,23 @@ class EvidenceTest(unittest.TestCase):
             self.assertIsNone(retain(Path(directory) / "stale", (21, 18, {"report.json": b"stale"}), fetch))
             self.assertEqual(retain(Path(directory) / "updated", (10, 22, {"report.json": b"updated"}), fetch), 10)
 
+    def test_new_attempt_keeps_freshness_proof_and_cannot_be_replaced_by_old_attempt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            def missing(path, limit):
+                raise urllib.error.HTTPError(path, 404, "missing", {}, None)
+            proof = {"head": "a" * 40, "base": "c" * 40, "attempt": 2, "bodyDigest": "b" * 64}
+            retain(site, (7, 12, {"report.json": b"new"}), missing, proof=proof)
+            entry = json.loads((site / MANIFEST).read_bytes())[0]
+            self.assertEqual({key: entry[key] for key in proof}, proof)
+            def fetch(path, limit):
+                return (site / path).read_bytes()
+            copied = site / "next"
+            self.assertIsNone(retain(copied, (7, 12, {"report.json": b"old"}),
+                                     fetch, proof={**proof, "attempt": 1}))
+            self.assertEqual((copied / "reports/pr-7/report.json").read_bytes(), b"new")
+            self.assertEqual((copied / MANIFEST).read_bytes(), (site / MANIFEST).read_bytes())
+
     def test_index_bootstrap_and_checksum_failure(self):
         def missing(path, limit):
             raise urllib.error.HTTPError(path, 404, "missing", {}, None)

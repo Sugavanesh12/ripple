@@ -1,0 +1,6 @@
+{
+  "project": "catalog",
+  "output": "dist/catalog/browser",
+  "routes": ["/catalog", "/basket"],
+  "journeys": "journeys.mjs"
+}

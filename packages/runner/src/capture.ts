@@ -29,9 +29,9 @@ function counted<T extends object>(entries: T[]) {
   }
   return [...groups.values()];
 }
-type Options = { repo: string; trace: Trace; side: Side; artifactDir: string; flows: FlowRegistry; recipe: Recipe; prepare(page: Page): Promise<void> };
+type Options = { requireRouteCheckpoint?: boolean; repo: string; trace: Trace; side: Side; artifactDir: string; flows: FlowRegistry; recipe: Recipe; prepare(page: Page): Promise<void> };
 
-export async function capture({ repo, trace, side, artifactDir, flows, recipe, prepare }: Options): Promise<Capture> {
+export async function capture({ requireRouteCheckpoint, repo, trace, side, artifactDir, flows, recipe, prepare }: Options): Promise<Capture> {
   const selected = trace.routes.filter(r => r.existsOn === 'both' || r.existsOn === side);
   const result: Capture = { side, revision: trace[side], status: 'complete', coverage: [], checkpoints: [], errors: [] };
   function issue(route: string | null, cause: unknown, nextAction: string) {
@@ -124,6 +124,9 @@ export async function capture({ repo, trace, side, artifactDir, flows, recipe, p
         }
         await checkpoint(page, 'flow-end');
         for (const id of row.required) if (!seen.has(id)) throw Error('Missing checkpoint ' + id);
+        if (requireRouteCheckpoint && !result.checkpoints.some(point => !point.flowRoute && point.route === row.route)) {
+          throw Error('The journey never captured its configured route ' + row.route);
+        }
         row.status = 'passed';
       } catch (e) { issue(row.route, e, 'Inspect the failed flow and its last captured checkpoint.'); }
       finally { await context.close(); }

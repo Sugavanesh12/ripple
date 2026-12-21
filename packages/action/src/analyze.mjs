@@ -63,27 +63,55 @@ async function verifyArtifact(reportPath) {
   if (bytes > 64 * 1024 * 1024) throw new Error('Report exceeds the artifact size limit');
 }
 
+export function feedback(report, imageIds) {
+  const {routes, unexpected, intended} = reportSummary(report, imageIds);
+  const selected = new Set(routes.map(route => route.url));
+  for (const {route} of [...unexpected, ...intended]) {
+    if (!selected.has(route)) {
+      routes.push({url:route, status:'observed during another journey'});
+      selected.add(route);
+    }
+  }
+  const lines = ['| Route | Coverage | Outside intent | Intended |','| --- | --- | --- | --- |'];
+  for (const {url, status} of routes.slice(0, 100)) {
+    const label = /^\/[\w/-]{0,180}$/.test(url) ? url : '(see report)';
+    const outside = unexpected.filter(change => change.route === url).length;
+    const inside = intended.filter(change => change.route === url).length;
+    lines.push('| ' + label + ' | ' + status + ' | ' + outside + ' | ' + inside + ' |');
+  }
+  if (routes.length > 100) lines.push('', (routes.length - 100) + ' additional routes in the artifact.');
+  return routes.length ? lines.join('\n') : 'No affected routes selected. No journeys ran.';
+}
+
+export function comparisonRefs(pr, git) {
+  const base = git('merge-base', pr.base.sha, pr.head.sha);
+  if (!/^[0-9a-f]{40}$/.test(base)) throw Error('Invalid merge base');
+  return {base,head:pr.head.sha};
+}
+
 async function main() {
   const pr = pullRequest(JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, 'utf8')));
   const repo = process.cwd();
   const out = resolve(process.argv[2]);
   const git = (...args) => execFileSync('git', args, {encoding:'utf8'}).trim();
-  const baseSha = git('merge-base', pr.base.sha, pr.head.sha);
-  const {trace} = await import(pathToFileURL(join(repo, 'packages/tracer/src/trace.ts')));
-  const {runBooking} = await import(pathToFileURL(join(repo, 'packages/runner/src/booking-run.ts')));
-  const result = await runBooking(repo, trace({repo, baseSha, headSha:pr.head.sha}),
-    Buffer.byteLength(pr.body ?? '') <= 65536 ? pr.body ?? '' : '', join(out, 'report'));
+  const {base, head} = comparisonRefs(pr, git);
+  const {check} = await import('../../cli/src/check.ts');
+  const result = await check({repo, base, head, output:join(out,'report'),
+    intentText:Buffer.byteLength(pr.body ?? '') <= 65536 ? pr.body ?? '' : ''});
+  if (result.report.trace.base !== base || result.report.trace.head !== head) throw Error('Unexpected comparison revisions');
   await verifyArtifact(result.path);
   const imageIds = await visualEvidenceIds(result.report, path => readFile(join(dirname(result.path), path)));
   const counts = summarize(result.report, imageIds);
   await mkdir(join(out, 'summary'), {recursive:true});
   await writeFile(join(out, 'summary', 'summary.json'), JSON.stringify({
-    version:1, pr:pr.number, head:pr.head.sha, bodyDigest:digest(pr.body), ...counts
+    version:1, pr:pr.number, head:pr.head.sha, base:pr.base.sha, bodyDigest:digest(pr.body), ...counts
   }));
   const headline = {clear:'No side effects found', review:'Review possible side effects', incomplete:'Check incomplete'};
   await appendFile(process.env.GITHUB_STEP_SUMMARY,
     '## Ripple · ' + headline[counts.verdict] + '\n\nRoutes checked: ' + counts.checked + '/' + counts.routes +
-    '\n\nPossible side effects: ' + counts.possible + ' · On intended route: ' + counts.intended + '\n');
+    '\n\nPossible side effects: ' + counts.possible + ' / On intended route: ' + counts.intended +
+    '\n\nCompared merge base ' + base + ' with PR head ' + head +
+    '\n\n' + feedback(result.report, imageIds) + '\n\nDownload the report artifact for screenshots and details.\n');
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
