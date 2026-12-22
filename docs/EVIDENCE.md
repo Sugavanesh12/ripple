@@ -5,6 +5,8 @@ Record observed results and feedback as work progresses. Use **planned** for che
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-20 | Local verification | Confirm adapter results, public sample and release evidence | gpt-6.3-astra | Unavailable | Verify saved results independently and preserve incomplete checks | Final catalog run and booking control passed. Hosted dynamic behavior remains planned. | Uncommitted | Repeated the catalog test after losing the earlier exit status. Kept the sample separate from deployment evidence. |
+| 2026-12-22 | Changed-line evidence | Restore bounded Git hunks to new reports | gpt-6.2-sol | Unavailable | Show what actually changed beside route evidence | Local Action replay, artifact validation and desktop and mobile rendering passed. Hosted verification awaits a new run with the fix. | Uncommitted | User asked to preserve the main evidence update, use independent review, and show files before committing. |
+| 2026-12-22 | Freshness verification | Pull and verify merged PR #14 | gpt-6.2-sol | Unavailable | Exercise the branch-tip guard on the deployed Overview | Merged and released. The live Overview withheld the older PR #13 verdict and offered recovery. | 9ca02d9 | User asked for independent plan review, local checks, and live Overview and comment evidence. |
 | 2026-12-21 | Freshness fix review | Prepare the eight files on codex/verify-live-base for approval | Unavailable | Unavailable | Keep the target-branch check separate from the live demo | Eight tracked files identified. Commit, push and draft PR await approval. | Uncommitted | User requested a scan for private paths, secrets and generated output before publication. |
 | 2026-12-21 | Merge and hosted check | Verify main, PR feedback and published evidence | Unavailable | Unavailable | Confirm the merged result on two screen sizes | PR #12 merged. PR #9 used stale tooling. PR #13 verified live, including 16 checksums. | 9dd5ed2, demo 22900d0 | User approved the PR #9 edit and a separate one-line draft from current main. |
 | 2026-12-21 | Branch freshness | Check actual branch tip and offer recovery for legacy reports | Unavailable | Unavailable | PR metadata can lag the branch | Local tests and independent source review passed. Deployment planned. | Uncommitted | Fixed response order after lint and independent review. |
@@ -476,3 +478,51 @@ The approved [PR #9 edit](https://github.com/Sugavanesh12/ripple/pull/9) trigger
 [Draft PR #13](https://github.com/Sugavanesh12/ripple/pull/13) changed only the step 4 label. The [replay](https://github.com/Sugavanesh12/ripple/actions/runs/50843088293) compared 9dd5ed2 with 22900d0. The [publisher](https://github.com/Sugavanesh12/ripple/actions/runs/50843351604) posted [one comment](https://github.com/Sugavanesh12/ripple/pull/13#issuecomment-7918626820) with 1/1 checked, two intended changes, zero outside intent. The public root went from waiting to verified at load on attempt 1. The independent browser check confirmed desktop and mobile rendering, PR identity, description digest and 16/16 checksums. Direct access opened with no verification badge. The trace includes step-4.ts directly linked to its lazy route, with no intermediate screen file or patch text. Hosted captures are in the main worktree under test-results/release/hosted-pr13-desktop.png and hosted-pr13-mobile.png.
 
 Before the local fix, three desktop regressions for legacy, absent and stale evidence failed, and a stale PR fixture permitted a verdict. The local Overview and publisher now check the branch tip separately. Independent source re-review passed. This extra guard has only local coverage. Separate API reads still allow later changes. Hosted retry drift and recovery on the same PR remain unverified.
+
+## December 22 freshness verification
+
+The local main worktree fast-forwarded from 9dd5ed2 to 9ca02d9 via git pull --ff-only origin main. Commit 066c6db is the second parent of the merge, and the two trees match. The [main push deployment](https://github.com/Sugavanesh12/ripple/actions/runs/50846481746) completed successfully. [PR #14](https://github.com/Sugavanesh12/ripple/pull/14)
+
+Independent source inspection confirmed the planned Overview check against the live main branch, manual recovery for missing or legacy evidence, and the publisher guard before staging a report or writing a verdict. Both publisher jobs have contents read permission. Changed-line evidence remains a separate task. Separate GitHub reads and writes leave a time window in which the branch can change.
+
+Playwright confirmed that the public root read /branches/main successfully, showed "The report is behind main" for draft PR #13, and offered an Open PR #13 link. The direct report still opened as a historical snapshot without a verification badge. The browser logged an unrelated root favicon 404. [Live Overview](https://sugavanesh12.github.io/ripple/) and [historical report](https://sugavanesh12.github.io/ripple/?report=reports/pr-13/report.json)
+
+At the first check, PR #13's comment was still dated December 21 and linked to attempt 1 of run 50843088293. PR #14's comment reported 4/4 checked on attempt 1 of run 50845153117. GitHub posted that comment before the merge, so it does not exercise the newly deployed publisher. [PR #13 comment](https://github.com/Sugavanesh12/ripple/pull/13#issuecomment-7918626820) and [PR #14 comment](https://github.com/Sugavanesh12/ripple/pull/14#issuecomment-7919066351)
+
+With user approval, a verification note was appended to draft PR #13 while keeping its step-4 intent. [Replay 50981302127](https://github.com/Sugavanesh12/ripple/actions/runs/50981302127) succeeded with stale base 9dd5ed2. [Publication run 50981471257](https://github.com/Sugavanesh12/ripple/actions/runs/50981471257) succeeded, including the comment job. Afterward, the public index and the single existing Ripple comment still pointed to run 50843088293, attempt 1. The comment retained its December 21 16:14:51 UTC timestamp. The live homepage showed waiting with zero cards and a recovery link. This confirms stale evidence and verdicts were withheld on a real replay. A fresh publication from the new base was outside this stale replay check.
+
+All commands below ran from the main worktree root on 9ca02d9. The first attempt to launch local verification hit the automatic approval service usage limit. A later retry ran successfully.
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| npm.cmd run lint | 0 | Angular diagnostics, benchmark syntax and Git whitespace checks passed. |
+| npm.cmd test | 0 | 52 Node and four Angular tests passed. |
+| python -B -m unittest discover -s packages/action/test | 0 | 18 publisher and Pages tests passed. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Six Action adapter tests passed. |
+| npm.cmd run test:report | 0 | 58 Chromium tests passed at desktop and mobile sizes using RIPPLE_REPORT_PORT=4222. |
+| npm.cmd run test:flows | 0 | 10 booking flows passed. |
+| npm.cmd run build | 0 | Booking and Overview production builds passed. |
+| npm.cmd run benchmark | 0 | Run run-12IV5S completed in 441.39 seconds. Caught 12 of 15 bugs. B11 missed, B06 and B12 incomplete, all four controls safe, zero false alarms, three missed pairs and two extra pairs. |
+
+The independent browser agent reproduced the live refusal and recovery link at desktop width 1440 and mobile width 375. Both historical direct reports opened.
+
+## December 22 changed-line evidence
+
+Branched codex/live-changed-lines from main at 9ca02d9 with the prior evidence-log update. The report contract and Overview already accepted and rendered patches as plain text. The tracer emitted only file status and paths. It now emits bounded unified hunks from the immutable comparison commits, using literal pathspecs and without launching external diff or text conversion. The byte limits are 8 KiB per file and 128 KiB per report. Binary, unavailable, truncated and text-free changes have explanatory notes. A pure rename has no changed lines when examined within the report budget.
+
+The initial fixture placed its pure rename after the report budget was exhausted. Independent review reproduced that Git can report R100 for a rename with reordered lines. The final implementation reads the diff for renames within the budget. The fixture tests both pure and reordered renames before testing budget exhaustion. Independent source review and a separate tracer check against the historical PR #13 SHAs confirmed the actual hunk.
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| npm.cmd run lint | 0 | Angular, script syntax and Git whitespace checks passed after the correction. |
+| npm.cmd test | 1 then 0 | Initial fixture ran its pure rename after exhausting the budget. Final run passed 53 Node and four Angular tests. |
+| python -B -m unittest discover -s packages/action/test | 0 | 18 tests passed. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Six Action adapter tests passed. |
+| npm.cmd run test:report | 0 | 58 Chromium tests passed with RIPPLE_REPORT_PORT=4222. |
+| npm.cmd run build | 0 | Both production builds passed. |
+| npm.cmd run benchmark | 0 | run-gYQUJ9 finished in 419.43 seconds. Twelve caught, B11 missed, B06 and B12 incomplete, four controls safe, zero false alarms. |
+| node packages/action/src/analyze.mjs with a local PR #13 event | 0 | Compared 9dd5ed2 to 22900d0 and checked only step 4. Two intended changes and zero possible side effects. The report has the old and new labels and the original line numbers. |
+| Pages archive validator against the generated report | 0 | Preserved report bytes across a 16-file package. |
+| Playwright against the generated report in the built Overview | 0 | At 1440 px and 375 px, both labels appeared as literal diff lines with one screen card. |
+
+Commands ran from the Ripple worktree root. The [historical hosted report](https://sugavanesh12.github.io/ripple/?report=reports/pr-13/report.json) predates this producer. Hosting verification requires a new replay from a base that includes the fix.
