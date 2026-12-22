@@ -96,4 +96,49 @@ test('trace committed changes using route ownership from both revisions', async 
     assert.deepEqual(result.routes.map(r=>r.route),['/a','/b','/c']);
     assert.ok(result.unresolved.some(issue=>issue.file==='routes.ts' && /Computed/.test(issue.reason)));
   });
+  await t.test('changed-line hunks are literal, bounded text with notes', () => {
+    git('checkout','-q','--detach',base);
+    const lines = Array.from({length:20}, (_, i) => 'retain unique baseline line ' + i).join('\n');
+    write('old.txt', lines + '\nold fare\n');
+    write('pure.txt', 'unchanged fare\n');
+    write('reordered.txt', lines + '\n');
+    git('add','-A'); git('commit','-qm','patch baseline');
+    const patchBase = git('rev-parse','HEAD');
+    renameSync(join(repo,'old.txt'), join(repo,'b-renamed.txt'));
+    write('b-renamed.txt', lines + '\nnew fare\n');
+    renameSync(join(repo,'pure.txt'), join(repo,'c-pure-renamed.txt'));
+    renameSync(join(repo,'reordered.txt'), join(repo,'d-reordered.txt'));
+    const [first, ...rest] = lines.split('\n');
+    write('d-reordered.txt', [...rest, first].join('\n') + '\n');
+    unlinkSync(join(repo,'a.css'));
+    const markup = '<script>window.untrusted = true</script>';
+    write('[fare].txt', markup + '\n');
+    write('f.txt', 'other file\n');
+    writeFileSync(join(repo,'binary.bin'), Buffer.from([0,255,0,0,1,2]));
+    for (let i = 0; i < 18; i++) write('large-' + i + '.txt', 'é'.repeat(12000) + '\n');
+    git('add','-A'); git('commit','-qm','patch head');
+    const {changedFiles} = trace({repo,baseSha:patchBase,headSha:'HEAD'});
+    const patches = new Map(changedFiles.map(file => [file.path,file]));
+    assert.deepEqual(patches.get('[fare].txt')?.patch, {
+      text: '@@ -0,0 +1 @@\n+' + markup, truncated:false,
+    });
+    assert.match(patches.get('a.css')!.patch.text, /^-h1\{\}$/m);
+    const rename = patches.get('b-renamed.txt')!;
+    assert.equal(rename.oldPath, 'old.txt');
+    assert.match(rename.patch.text, /-old fare\n\+new fare/);
+    assert.match(patches.get('binary.bin')!.patch.note!, /Binary/);
+    assert.equal(patches.get('c-pure-renamed.txt')!.oldPath, 'pure.txt');
+    assert.deepEqual(patches.get('c-pure-renamed.txt')!.patch, {
+      text: '', truncated: false, note: 'No changed text lines.',
+    });
+    const reordered = patches.get('d-reordered.txt')!;
+    assert.equal(reordered.oldPath, 'reordered.txt');
+    assert.ok(reordered.patch.text.includes('-' + first));
+    assert.ok(reordered.patch.text.includes('+' + first));
+    const large = changedFiles.filter(file => file.path.startsWith('large-'));
+    assert.ok(large.every(({patch}) => patch.truncated && patch.note && Buffer.byteLength(patch.text) <= 8192));
+    assert.ok(large.every(({patch}) => !patch.text.includes('\uFFFD')));
+    assert.ok(large.some(({patch}) => patch.note === 'Report hunk size limit reached.'));
+    assert.ok(changedFiles.reduce((sum, {patch}) => sum + Buffer.byteLength(patch.text), 0) <= 131072);
+  });
 });
