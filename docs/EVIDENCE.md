@@ -5,6 +5,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-20 | Local verification | Confirm adapter results, public sample and release evidence | gpt-6.3-astra | Unavailable | Verify saved results independently and preserve incomplete checks | Final catalog run and booking control passed. Hosted dynamic behavior remains planned. | Uncommitted | Repeated the catalog test after losing the earlier exit status. Kept the sample separate from deployment evidence. |
+| 2026-12-22 | Changed-line release verification | Verify merged tracer and a fresh hosted report | gpt-6.2-sol | Unavailable | Confirm that Git hunks survive the public report pipeline | Merged main and the fresh PR #16 report passed local and hosted checks. | 4612cdf, demo 9b436ff | User requested post-merge checks and independent hosted verification. |
 | 2026-12-22 | Changed-line evidence | Restore bounded Git hunks to new reports | gpt-6.2-sol | Unavailable | Show what actually changed beside route evidence | Local Action replay, artifact validation and desktop and mobile rendering passed. Hosted verification awaits a new run with the fix. | Uncommitted | User asked to preserve the main evidence update, use independent review, and show files before committing. |
 | 2026-12-22 | Freshness verification | Pull and verify merged PR #14 | gpt-6.2-sol | Unavailable | Exercise the branch-tip guard on the deployed Overview | Merged and released. The live Overview withheld the older PR #13 verdict and offered recovery. | 9ca02d9 | User asked for independent plan review, local checks, and live Overview and comment evidence. |
 | 2026-12-21 | Freshness fix review | Prepare the eight files on codex/verify-live-base for approval | Unavailable | Unavailable | Keep the target-branch check separate from the live demo | Eight tracked files identified. Commit, push and draft PR await approval. | Uncommitted | User requested a scan for private paths, secrets and generated output before publication. |
@@ -526,3 +527,28 @@ The initial fixture placed its pure rename after the report budget was exhausted
 | Playwright against the generated report in the built Overview | 0 | At 1440 px and 375 px, both labels appeared as literal diff lines with one screen card. |
 
 Commands ran from the Ripple worktree root. The [historical hosted report](https://sugavanesh12.github.io/ripple/?report=reports/pr-13/report.json) predates this producer. Hosting verification requires a new replay from a base that includes the fix.
+
+## December 22 hosted changed-line verification
+
+The main worktree fast-forwarded from 9ca02d9 to 4612cdf via git pull --ff-only origin main. The merge includes b335dbd and has the same tree. The [main Pages deployment](https://github.com/Sugavanesh12/ripple/actions/runs/51009871039) succeeded. The [PR #15 replay](https://github.com/Sugavanesh12/ripple/actions/runs/50985473816) used pre-fix base 9ca02d9.
+
+Independent checks confirmed that existing public PR #13 and PR #15 reports still open and lack patch text. With user approval, [draft PR #16](https://github.com/Sugavanesh12/ripple/pull/16) was opened from 4612cdf at head 9b436ff. Its sole change is the step 4 label from Total due to Total due today, with step 4 intent.
+
+[Replay 51010293215](https://github.com/Sugavanesh12/ripple/actions/runs/51010293215) succeeded on attempt 1. The [Pages and comment workflow](https://github.com/Sugavanesh12/ripple/actions/runs/51010549884) published the report and a [Ripple comment](https://github.com/Sugavanesh12/ripple/pull/16#issuecomment-7943292028). The comment recorded 1/1 checked, two intended changes and zero possible side effects. It links to the [report archive](https://github.com/Sugavanesh12/ripple/actions/runs/51010293215/artifacts/17526477995).
+
+The fresh index points to the approved base, head, run and attempt. The public report JSON matched its indexed SHA-256 and included an untruncated hunk at line 16 with the removed and added label. Chromium at widths 1440 and 375 rendered each line as plain text both on the verified homepage and on the direct report. The homepage showed PR #16 verified at load. The direct report had no freshness badge. [Live Overview](https://sugavanesh12.github.io/ripple/) and [direct report](https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json)
+
+The two subagents independently confirmed the merge, deployment, report metadata and replay artifact. After a service usage-limit interruption, the browser agent independently confirmed all four rendered checks, no horizontal overflow, all 16 published file checksums and the PR description digest.
+
+| Command from main worktree at 4612cdf | Exit | Result |
+| --- | --- | --- |
+| npm.cmd run lint | 0 | Lint and whitespace checks passed. |
+| npm.cmd test | 0 | 53 Node and four Angular tests passed. |
+| python -B -m unittest discover -s packages/action/test | 0 | 18 publisher and Pages tests passed. |
+| node --test packages/action/test/analyze.test.mjs | 0 | Six Action adapter tests passed. |
+| npm.cmd run test:report | 0 | 58 Chromium tests passed using RIPPLE_REPORT_PORT=4222. |
+| npm.cmd run test:flows | 0 | 10 booking browser cases passed. |
+| npm.cmd run build | 0 | Booking and Overview production builds passed. |
+| npm.cmd run benchmark | 0 | run-3zpEvy completed in 885.64 seconds after the initial launch was blocked by the automatic approval service usage limit. Twelve caught, B11 missed, B06 and B12 incomplete, all four controls safe, zero false alarms. |
+
+Hosted browser checks and captures completed on December 23 after the approval service became available. Desktop and mobile screenshots are saved locally under test-results/release as hosted-pr16-desktop.png and hosted-pr16-mobile.png.
