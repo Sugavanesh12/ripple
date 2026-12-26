@@ -4,17 +4,21 @@ A change meant for one screen can show up somewhere else. In the demo, a change 
 
 **Ripple finds changes. You decide whether they’re correct.**
 
-The local Angular adapter is a source-based prototype. This worktree includes a booking configuration and a second small catalog fixture. On 21 December 2026 the [live Overview](https://sugavanesh12.github.io/ripple/) moved from waiting for PR #13 to showing verified evidence. The default changes as pull requests and published results change.
+The Angular adapter is a source-based prototype. The repository includes a booking configuration and a second small catalog fixture.
 
 ## Try the demo
 
-Open the [explicit sample report](https://sugavanesh12.github.io/ripple/?report=replay/report.json) and expand the card for `/booking/step-4`. The bundled example shows **Total due** rising from **£120 to £130**. Steps 2 and 3 were declared intended in that example, so Ripple flags the changes on steps 1 and 4 for review.
+The [Ripple homepage](https://sugavanesh12.github.io/ripple/) will show this story after deployment. The [local version](#quick-start) tells the story of a planted £10 increase in the booking total using a saved booking run. Choose **Trace the £10 change**, then expand the shared file or select a screen to see its captured totals. The illustrated ticket summarises the trip. The before and after crops come from the actual comparison. The homepage works without GitHub API access.
 
-In [demo PR #13](https://github.com/Sugavanesh12/ripple/pull/13), a one-line edit changed “Total due” to “Total due today” on step 4. Its Ripple comment reports **1/1 affected route checked, 2 intended changes, and 0 possible side effects**. [Sample PR comment](https://github.com/Sugavanesh12/ripple/pull/13#issuecomment-7918626820) and [full evidence](https://sugavanesh12.github.io/ripple/?report=reports/pr-13/report.json)
+Choose **Full report** to open the [explicit sample report](https://sugavanesh12.github.io/ripple/?report=replay/report.json) and expand the card for `/booking/step-4`. The bundled example shows **Total due** rising from **£120 to £130**. Steps 2 and 3 were declared intended in that example, so Ripple flags the changes on steps 1 and 4 for review.
 
-## What the Overview opens
+For a real pull request, [PR #16](https://github.com/Sugavanesh12/ripple/pull/16) changed “Total due” to “Total due today” on step 4. The [PR comment](https://github.com/Sugavanesh12/ripple/pull/16#issuecomment-7943292028) reported **1/1 affected route checked, 2 intended changes and 0 possible side effects**. Its [direct report](https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json) shows the saved comparison while retained.
 
-The home page checks the newest open pull request from this repository targeting `main`. It opens a published report only when it matches the current base and head commits, PR description, and latest successful replay attempt. If the newest PR is waiting for evidence, the Overview says so. It also explains when there is no qualifying PR, the latest replay failed, or current evidence could not be verified.
+## What Developer view opens
+
+Choose **Developer view** (`?view=developer`) for the existing report Overview. Direct `?report=…` links always open the requested report, even if the URL also contains the developer option. Click **Ripple** in the report header to return to the story.
+
+The developer view checks the newest open pull request from this repository targeting `main`. It opens a published report only when it matches the current base and head commits, PR description, and latest successful replay attempt. If the newest PR is waiting for evidence, the Overview says so. It also explains when there is no qualifying PR, the latest replay failed, or current evidence could not be verified.
 
 After verifying the report and every referenced image and grouping duplicate evidence, the Overview rechecks which PR qualifies and the selected PR details. It then checks the latest workflow listing against the individual replay ID, attempt and status. A changed or unavailable result keeps the verified badge and evidence off the Overview. When it shows evidence, the images are made from the bytes that passed the checksum check. Older retained reports can still open through an explicit link. The sample is available as an explicit choice.
 
@@ -22,7 +26,7 @@ A push to `main` alone can leave a PR waiting for current evidence. **Open PR** 
 
 The label **verified at load** reflects GitHub's responses during those final checks. The API reads, the browser render and a GitHub comment write happen separately. GitHub can reflect updates late. A new PR, base change or retry can still arrive after the relevant API read and before display or publication. These checks cannot guarantee atomic freshness. Reload the Overview to check again.
 
-The deployed version at 9dd5ed2 checks the base reported by GitHub for the PR. That value can lag behind the branch tip. The local follow-up also checks the live target branch before displaying verified evidence, staging a new report or publishing a verdict. This extra check and the recovery link for legacy and missing reports still need deployment and hosted verification.
+The Overview checks the target branch tip as well as the base reported by the PR. A lagging PR base can otherwise make old evidence look current.
 
 ## How it works
 
@@ -44,13 +48,13 @@ npx playwright install chromium
 npm run report -- --host 127.0.0.1 --port 4221
 ```
 
-Open the [local Overview](http://127.0.0.1:4221/) for the current-evidence check. A local checkout without a freshly published report can show a waiting state. Use [Open the sample report](http://127.0.0.1:4221/?report=replay/report.json) for the bundled example. To load a downloaded report, extract the ZIP and select its folder using **Open report**.
+Open the [local story](http://127.0.0.1:4221/) for the saved booking example. Use [Developer view](http://127.0.0.1:4221/?view=developer) to check current PR evidence. A local checkout without a freshly published report can show a waiting state. Use [Open the sample report](http://127.0.0.1:4221/?report=replay/report.json) for the bundled example. To load a downloaded report, extract the ZIP and select its folder using **Open report**.
 
 | Command | What it does |
 | --- | --- |
 | `npm run demo` | Starts the booking wizard. |
 | `npm run lint` and `npm test` | Run the lint and unit checks. |
-| `npm run test:report` | Tests the report on desktop and mobile viewports. |
+| `npm run test:report` | Tests the homepage and report on desktop and mobile viewports. |
 | `npm run benchmark` | Runs the frozen cases and writes a results table and reports under `test-results/benchmark/`. |
 
 ## Compare two commits
@@ -97,7 +101,7 @@ The benchmark uses **15 planted regressions and four safe controls** in the mock
 
 Ripple sees what the recorded flows exercise. The benchmark missed a reset bug behind an unclicked button. Two other cases interrupted the flow before their evidence could be paired. These measurements apply to this demo and its flows. [Benchmark setup](benchmark/README.md)
 
-A later verification completed all 19 cases in 584.42 seconds. Ripple caught 12 bugs, missed B11, and left B06 and B12 incomplete. All four controls were clean. The historical runs and C04 retry remain in the original results. [Verification notes](docs/EVIDENCE.md) and [demo script](docs/DEMO.md)
+A later verification completed all 19 cases in 584.42 seconds. Ripple caught 12 bugs, missed B11, and left B06 and B12 incomplete. All four controls were clean. The historical runs and C04 retry remain in the original results. The [homepage verification](docs/EVIDENCE.md#december-26-storytelling-homepage) repeated these outcomes in 614.94 seconds. [Verification notes](docs/EVIDENCE.md) and [demo script](docs/DEMO.md)
 
 ## How Codex was used
 
