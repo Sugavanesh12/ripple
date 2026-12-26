@@ -2,15 +2,11 @@
   box-sizing: border-box;
 }
 
-:root {
-  color-scheme: dark;
+:host {
+  display: block;
   font: 16px/1.5 "Segoe UI",system-ui,sans-serif;
   color: #e8eaf6;
   background: #0b1020;
-}
-
-body {
-  margin: 0;
 }
 
 h1,h2,h3,h4,p,pre {
@@ -59,6 +55,9 @@ header {
 }
 
 .brand {
+  color: inherit;
+  text-decoration: none;
+  font-weight: bold;
   font-size: 23px;
   letter-spacing: -1px;
 }

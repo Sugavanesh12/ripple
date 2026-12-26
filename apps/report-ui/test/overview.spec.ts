@@ -10,6 +10,13 @@ function plant(): ReportV1 {
   return JSON.parse(readFileSync('apps/report-ui/public/sample/report.json', 'utf8'));
 }
 
+async function checkAccessibility(page: Page) {
+  await page.addScriptTag({content:axe.source});
+  const issues = await page.evaluate(async () => (await (window as unknown as {axe:typeof axe}).axe.run(document,
+    {runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
+  expect(issues).toEqual([]);
+}
+
 test('evidence map, keyboard-operated slider, raw details and responsive capture', async ({page}, info) => {
   await page.goto('/?report=replay/report.json');
   await expect(page.getByRole('heading', {name: '2 screens have possible side effects'})).toBeVisible();
@@ -36,10 +43,7 @@ test('evidence map, keyboard-operated slider, raw details and responsive capture
   await expect(page.locator('.evidence')).toContainText('/api/trips');
   await expect(page.locator('.evidence')).toContainText('None recorded');
   await expect(page.locator('.evidence')).toContainText('booking-state.ts');
-  await page.addScriptTag({content:axe.source});
-  const issues = await page.evaluate(async () => (await (window as unknown as {axe:typeof axe}).axe.run(document,
-    {runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
-  expect(issues).toEqual([]);
+  await checkAccessibility(page);
   await page.getByText('Show technical details').click();
   await expect(page.getByRole('link',{name:/View raw report/})).toBeVisible();
   if (info.project.name === 'mobile') await page.setViewportSize({width:320,height:700});
@@ -88,7 +92,7 @@ test('rejects unsupported and malformed reports without showing a clear verdict'
 test('opens the extracted planted report offline and preserves all raw records', async ({page, context}) => {
   await page.route('https://api.github.com/**/pulls?**', route => route.fulfill({json: []}));
   const folder = resolve(process.env.RIPPLE_IMPORT_FOLDER ?? 'apps/report-ui/public/shared-state');
-  await page.goto('/');
+  await page.goto('/?view=developer');
   const button = page.getByRole('button', {name:'Open report'});
   await expect(button).toBeEnabled();
   await expect(button).toHaveAccessibleDescription('Extract the report ZIP, then select its folder.');
@@ -238,9 +242,75 @@ async function currentFixture(page: Page, {
   return requested;
 }
 
-test('defaults to evidence for the newest qualifying PR and identifies what was checked', async ({page}) => {
+test('homepage explains the captured regression without PR discovery', async ({page}, info) => {
+  const discovery: string[] = [];
+  await page.route(/^https:\/\/api\.github\.com\/|\/reports\/index\.json/, route => {
+    discovery.push(route.request().url());
+    return route.abort();
+  });
+  const replay: ReportV1 = JSON.parse(fixtureReport.toString());
+  await page.goto('/');
+  await expect(page.getByRole('heading', {name: /One line of code/i})).toBeVisible();
+  await expect(page.getByRole('link', {name: 'Developer view', exact: true})).toHaveAttribute('href', '?view=developer');
+  await expect(page.getByRole('button', {name: /Review/})).toHaveAttribute('aria-pressed', 'true');
+  const detail = page.locator('#detail');
+  await expect(detail).toContainText('Total due: £120 → £130');
+  await expect(page.getByRole('img', {name: 'Total due: £120 → £130'})).toBeVisible();
+  await page.evaluate(() => Promise.all(Array.from(document.images, img => img.decode())));
+  const price = await page.locator('.total strong').boundingBox();
+  const badge = await page.locator('.paper .alert').boundingBox();
+  expect(badge!.y).toBeGreaterThan(price!.y + price!.height);
+  await page.screenshot({path: 'test-results/report-ui/' + info.project.name + '-homepage.png', fullPage: true});
+  await page.getByRole('link', {name: /Trace the £10 change/i}).click();
+  await expect(page).toHaveURL(/#story$/);
+  const summary = page.locator('summary').filter({hasText: 'booking-state.ts'});
+  const patch = page.locator('details').filter({has: summary});
+  await summary.press('Enter');
+  await expect(patch).toHaveJSProperty('open', true);
+  for (const line of replay.trace.changedFiles[0].patch!.text.split('\n').slice(1)) {
+    await expect(patch).toContainText(line);
+  }
+  if (info.project.name === 'mobile') await page.setViewportSize({width:320,height:700});
+  for (const [i, name] of ['Trip', 'Travellers', 'Extras', 'Review'].entries()) {
+    const button = page.getByRole('button', {name: new RegExp(name)});
+    const finding = replay.findings.find(f => f.route === '/booking/step-' + (i+1))!;
+    await expect(button).toContainText(finding.classification === 'intended' ? 'Intended screen' : 'Possible side effect');
+    await button.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', {pressed: true})).toHaveCount(1);
+    await expect(detail).toContainText(finding.detail);
+    const pair = detail.locator('img');
+    await expect(pair).toHaveCount(2);
+    const sources = await pair.evaluateAll(async (images: HTMLImageElement[]) => Promise.all(images.map(async image => {
+      await image.decode();
+      return new URL(image.src).pathname;
+    })));
+    expect(sources).toEqual(['/replay/' + finding.previews!.before, '/replay/' + finding.previews!.after]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await checkAccessibility(page);
+  await page.getByRole('link', {name: 'Full report', exact: true}).click();
+  await expect(page).toHaveURL('/?report=replay/report.json');
+  await expect(page.getByRole('heading', {name: '2 screens have possible side effects'})).toBeVisible();
+  expect(discovery).toEqual([]);
+});
+
+test('explicit report overrides developer discovery even when both query options are present', async ({page}) => {
+  const requested = await currentFixture(page);
+  await page.goto('/?view=developer&report=sample/report.json');
+  await expect(page.getByText('Planted-bug sample')).toBeVisible();
+  await expect(page.locator('.hero h2')).toContainText('Check incomplete');
+  await page.getByRole('link', {name: 'Ripple homepage'}).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', {name: /One line of code/i})).toBeVisible();
+  expect(requested).toEqual([]);
+});
+
+test('Developer view opens evidence for the newest qualifying PR and identifies what was checked', async ({page}) => {
   await currentFixture(page);
   await page.goto('/');
+  await page.getByRole('link', {name: 'Developer view', exact: true}).click();
+  await expect(page).toHaveURL('/?view=developer');
   await expect(page.getByText('PR #21 · verified at load')).toBeVisible();
   await expect(page.locator('.card')).toHaveCount(4);
   const image = page.locator('.card img').first();
@@ -255,7 +325,7 @@ test('defaults to evidence for the newest qualifying PR and identifies what was 
 
 test('rejects screenshot bytes that disagree with their published checksum', async ({page}) => {
   await currentFixture(page, {mode:'image-checksum'});
-  await page.goto('/');
+  await page.goto('/?view=developer');
   await expect(page.getByRole('alert')).toContainText('Image checksum does not match');
   await expect(page.getByText('PR #21 · verified at load')).toHaveCount(0);
   await expect(page.locator('.card img')).toHaveCount(0);
@@ -263,7 +333,7 @@ test('rejects screenshot bytes that disagree with their published checksum', asy
 
 test('offers a fresh replay when a base-only update leaves old evidence', async ({page}) => {
   await currentFixture(page, {mode:'stale-base'});
-  await page.goto('/');
+  await page.goto('/?view=developer');
   await expect(page.getByRole('link',{name:'Open PR #21'}))
     .toHaveAttribute('href','https://github.com/sugavanesh12/ripple/pull/21');
   await expect(page.getByText(/Edit the PR description/)).toBeVisible();
@@ -276,7 +346,7 @@ test('offers a fresh replay when a base-only update leaves old evidence', async 
 
 test('withholds evidence when both PR responses lag behind main', async ({page}) => {
   await currentFixture(page, {mode:'branch-drift'});
-  await page.goto('/');
+  await page.goto('/?view=developer');
   await expect(page.getByText(/The report is behind main/)).toBeVisible();
   await expect(page.getByText(/verified at load/)).toHaveCount(0);
   await expect(page.locator('.card')).toHaveCount(0);
@@ -284,7 +354,7 @@ test('withholds evidence when both PR responses lag behind main', async ({page})
 
 test('withholds the verified badge if the base changes during initial load', async ({page}) => {
   await currentFixture(page, {mode:'base-race'});
-  await page.goto('/');
+  await page.goto('/?view=developer');
   await expect(page.getByText(/The base changed while the report was opening/)).toBeVisible();
   await expect(page.getByText('PR #21 · verified at load')).toHaveCount(0);
   await expect(page.locator('.card')).toHaveCount(0);
@@ -299,7 +369,7 @@ for (const [mode, message] of [
 ] as const) {
   test('withholds superseded or unverifiable evidence after images start loading: '+mode, async ({page}) => {
     const requested = await currentFixture(page, {mode});
-    await page.goto('/');
+    await page.goto('/?view=developer');
     await expect(page.getByText(message, {exact:false})).toBeVisible();
     expect(requested.some(path => path.endsWith('.png'))).toBe(true);
     await expect(page.getByText(/verified at load/)).toHaveCount(0);
@@ -321,9 +391,9 @@ for (const [mode, message] of [
   ['github-error','GitHub could not verify current PR evidence'],
   ['checksum','The published report does not match its evidence index.'],
 ] as const) {
-  test('keeps stale or unavailable evidence out of the default view: '+mode, async ({page}) => {
+  test('keeps stale or unavailable evidence out of the developer view: '+mode, async ({page}) => {
     const requested = await currentFixture(page, {mode});
-    await page.goto('/');
+    await page.goto('/?view=developer');
     await expect(page.getByText(message, {exact:false})).toBeVisible();
     await expect(page.locator('.card')).toHaveCount(0);
     await expect(page.getByText('Planted-bug sample')).toHaveCount(0);

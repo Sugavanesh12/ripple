@@ -1,0 +1,127 @@
+<header id="home">
+  <div class="wrap row spread">
+    <a class="brand" href="#home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g transform="rotate(-30 20 20)"><ellipse cx="20" cy="20" rx="19" ry="13.7" stroke="#9676ff" stroke-width="3"/><ellipse cx="20" cy="20" rx="12.1" ry="8" stroke="#b497ff" stroke-width="3"/><ellipse cx="20" cy="20" rx="5.2" ry="3.1" fill="#e0cdfd"/></g></svg>Ripple</a>
+    <nav>
+      <a href="#story">The story</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="https://github.com/Sugavanesh12/ripple"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6V21c-3.4.7-4.1-1.5-4.1-1.5-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.4-5.5-6 0-1.3.5-2.4 1.2-3.3-.1-.3-.5-1.6.1-3.3 0 0 1-.3 3.3 1.2a11.6 11.6 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 3 .1 3.3.7.9 1.2 2 1.2 3.3 0 4.6-2.8 5.7-5.5 6 .5.4.9 1.2.9 2.3v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/></svg>GitHub</a>
+      <a href="?view=developer" title="Check the latest pull request or open a report folder" class="btn outline">Developer view <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div class="copy">
+        <div class="eyebrow"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M6 9v6m3 3a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 15v-5q0-4-4-4h-1m3-3-3 3 3 3"/></svg> Angular booking demo <i></i> Planted bug</div>
+        <h1>One line of code.<br><em>A £10 surprise.</em></h1>
+        <p>The total rose by £10 even though the traveller didn’t book a bike. Ripple compared four screens and flagged the two the developer didn’t mean to change.</p>
+        <div class="action">
+          <a class="btn" href="#story">Trace the £10 change <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          <a class="link" [href]="sample" title="See the full planted-bug report">Full report <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+      </div>
+      <div class="art">
+        <img class="orbits" src="rings.svg" alt="">
+        <div class="paper">
+          <div class="ticket">
+            <img class="land" src="coastliner.svg" alt="" width="480" height="184">
+            <div class="rail row"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5q0-3 7-3t7 3v11q0 3-3 3H8q-3 0-3-3ZM5 12h14M5 6h14m-7 0v6m-4 3h.1m7.9 0h.1M9 19l-3 3m9-3 3 3"/></svg>Wayline Rail</div>
+            <div class="journey">
+              <div class="row spread"><b>Harbour Central</b><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><b>Coral Bay</b></div>
+              <small>18 Jan 2027 &nbsp; · &nbsp; 1 traveller &nbsp; · &nbsp; No bike</small>
+            </div>
+            <div class="total" role="img" [attr.aria-label]="review.detail"><small>{{ review.label }}</small>
+              <div class="row"><s>{{ review.beforeValue }}</s><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>{{ review.afterValue }}</strong></div>
+            </div>
+          </div>
+          <div class="alert row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 4a1.9 1.9 0 0 1 3.2 0L22 19q1 2-2 2H4q-3 0-2-2zM12 9v5m0 3v.3"/></svg> Possible side effect</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="block wrap" id="story">
+    <div class="eyebrow"><span>01</span> The change</div>
+    <h2>Two screens were meant to change.</h2>
+    <p class="lead">The developer listed <strong>Travellers</strong> and <strong>Extras</strong> in the pull request. Ripple replayed the affected screens before and after the edit. The same fare calculation also raised the price on <strong>Trip</strong> and <strong>Review</strong>.</p>
+    <p class="hint">Select a screen to compare screenshots, or open the file to see the edit.</p>
+    <div class="map">
+      <details class="patch">
+        <summary class="source row"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>{{ story.file }}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+        <div class="snippet">
+          <b>What happened on line 14?</b>
+          <p>The new calculation adds £10 on the Coastliner when the traveller hasn’t booked a bike.</p>
+          @for (line of story.patch; track $index) {
+            <code>{{ line }}</code>
+          }
+        </div>
+      </details>
+      <svg class="branches" viewBox="0 0 1000 65" preserveAspectRatio="none" fill="none" stroke-width="1.6" stroke="#8974da" aria-hidden="true"><path d="M500 0V33"/><path d="M119 65V47Q119 33 133 33H867Q881 33 881 47V65" stroke="#bc855c"/><path d="M373 65V47Q373 33 387 33H613Q627 33 627 47V65"/></svg>
+      <div class="steps">
+        @for (step of story.steps; track step.route) {
+          <button class="step" [class.warn]="step.possible" aria-controls="detail"
+                  [attr.aria-pressed]="step === selected()" (click)="selected.set(step); detail.scrollIntoView({block: 'nearest'})">
+            <span class="row spread">Step 0{{ step.number }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span>
+            <b>{{ step.name }}</b>
+            <span class="row state">
+              @if (step.possible) {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 4a1.9 1.9 0 0 1 3.2 0L22 19q1 2-2 2H4q-3 0-2-2zM12 9v5m0 3v.3"/></svg> Possible side effect
+              } @else {
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l6 6L21 6"/></svg> Intended screen
+              }
+            </span>
+          </button>
+        }
+      </div>
+      @let current = selected();
+      <div class="detail" id="detail" #detail aria-live="polite" aria-atomic="true">
+        <div>
+          <div class="eyebrow">Step {{ current.number }} · {{ current.name }}</div>
+          <h3>{{ current.detail }}</h3>
+          @switch (current.name) {
+            @case ('Trip') { <p>The price went up before the traveller chose any extras. The developer hadn’t listed Trip as a screen to change.</p> }
+            @case ('Travellers') { <p>The total changed on an intended screen. A reviewer still needs to check the amount.</p> }
+            @case ('Extras') { <p>The total rose even without a bike. The developer expected this screen to change and still needs to check the amount.</p> }
+            @case ('Review') { <p>One fare, no bike fee. The traveller should have paid {{ current.beforeValue }}, but checkout showed {{ current.afterValue }}.</p> }
+          }
+          <a class="link" [href]="sample">Inspect the sample report <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        </div>
+        <div class="compare">
+          <div><b>Before</b><img [src]="current.before" [alt]="current.label + ' before the change, ' + current.beforeValue"></div>
+          <div><b>After</b><img [src]="current.after" [alt]="current.label + ' after the change, ' + current.afterValue"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="benchmark" class="block wrap">
+    <div class="eyebrow"><span>02</span> The benchmark</div>
+    <h2>What did Ripple catch?</h2>
+    <p class="lead">We tested 15 planted bugs and four safe changes in this booking app. These results apply to this demo only.</p>
+    <div class="stats">
+      <div><b>12<small> / 15</small></b>
+        <p>Bugs caught</p>
+      </div>
+      <div><b>1</b>
+        <p>Bug missed</p>
+      </div>
+      <div><b>2</b>
+        <p>Incomplete bug checks</p>
+      </div>
+      <div><b>0<small> / 4</small></b>
+        <p>False alarms</p>
+      </div>
+    </div>
+    <p class="lead">The missed bug needed a click the test never made. A changed confirmation request and a missing label each stopped a test before Ripple could compare both versions.</p>
+    <div class="action">
+      <a class="link" href="https://github.com/Sugavanesh12/ripple/blob/main/docs/EVIDENCE.md#december-22-hosted-changed-line-verification">Verified benchmark run</a>
+      <a class="link" href="https://github.com/Sugavanesh12/ripple/blob/main/benchmark/RESULTS.md#after-fix">All 19 cases and earlier runs <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      <a class="link" href="https://github.com/Sugavanesh12/ripple/pull/16">See an intended change in PR #16 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap row spread"><a class="brand" href="#home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><g transform="rotate(-30 20 20)"><ellipse cx="20" cy="20" rx="19" ry="13.7" stroke="#9676ff" stroke-width="3"/><ellipse cx="20" cy="20" rx="12.1" ry="8" stroke="#b497ff" stroke-width="3"/><ellipse cx="20" cy="20" rx="5.2" ry="3.1" fill="#e0cdfd"/></g></svg>Ripple</a>
+    <p>Ripple finds changes. You decide whether intended ones are correct.</p>
+    <a class="link" href="?view=developer">Latest PR and report import ↗</a>
+  </div>
+</footer>
