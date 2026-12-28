@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -82,13 +83,34 @@ def public_file(path, limit=LIMIT):
     return data
 
 
+def fetch_retained(fetch, path, limit):
+    """Retry only the unavailable Pages object, never the whole publication."""
+    for attempt in range(1, 4):
+        try:
+            return fetch(path, limit)
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if isinstance(exc, urllib.error.HTTPError):
+                exc.close()
+                # A missing index is a first deployment only on the initial request.
+                if path == MANIFEST and attempt == 1 and exc.code == 404:
+                    return b"[]"
+                if exc.code != 503:
+                    raise
+                reason = "HTTP 503"
+            else:
+                # urllib wraps connection timeouts but reads can time out directly.
+                if isinstance(exc, urllib.error.URLError) and not isinstance(exc.reason, TimeoutError):
+                    raise
+                reason = "timeout"
+            if attempt == 3:
+                raise
+            delay = 2 ** (attempt - 1)
+            print(f"Pages {reason} fetching {path}. Retrying in {delay}s.", file=sys.stderr)
+            time.sleep(delay)
+
+
 def retain(site, candidate, fetch=public_file, *, proof=None):
-    try:
-        records = json.loads(fetch(MANIFEST, 512 * 1024))
-    except urllib.error.HTTPError as exc:
-        if exc.code != 404:
-            raise
-        records = []
+    records = json.loads(fetch_retained(fetch, MANIFEST, 512 * 1024))
     if type(records) is not list or len(records) > KEEP:
         raise ValueError("Invalid report index")
     seen = set()
@@ -126,7 +148,10 @@ def retain(site, candidate, fetch=public_file, *, proof=None):
         prefix = f"reports/pr-{entry['pr']}/"
         remaining = LIMIT
         for name, digest in entry["files"].items():
-            data = contents[name] if candidate and entry["pr"] == candidate[0] else fetch(prefix + name, remaining)
+            if candidate and entry["pr"] == candidate[0]:
+                data = contents[name]
+            else:
+                data = fetch_retained(fetch, prefix + name, remaining)
             remaining -= len(data)
             if remaining < 0 or hashlib.sha256(data).hexdigest() != digest:
                 raise ValueError("Deployed evidence failed its size or checksum check")
