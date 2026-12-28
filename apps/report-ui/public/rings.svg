@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" aria-hidden="true">
+  <defs>
+    <radialGradient id="a">
+      <stop stop-color="#7148fe" stop-opacity=".65"/>
+      <stop offset=".7" stop-color="#7148fe" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#7245fe" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <circle r="500" fill="url(#a)"/>
+  <circle r="218" fill="none" stroke="#9675ff" opacity="0.52"/>
+  <circle r="253" fill="none" stroke="#9675ff" opacity="0.442"/>
+  <circle r="292" fill="none" stroke="#9675ff" opacity="0.364"/>
+  <circle r="338" fill="none" stroke="#9675ff" opacity="0.286"/>
+  <circle r="390" fill="none" stroke="#9675ff" opacity="0.208"/>
+  <circle r="451" fill="none" stroke="#9675ff" opacity="0.13"/>
+  <circle r="522" fill="none" stroke="#9675ff" opacity="0.052"/>
+  <g transform="rotate(208) translate(253,0)">
+    <circle r="11" fill="#9763ff" filter="url(#glow)"/>
+    <circle r="4" fill="#d3b5ff"/>
+  </g>
+  <g transform="rotate(136) translate(292,0)">
+    <circle r="11" fill="#9763ff" filter="url(#glow)"/>
+    <circle r="4" fill="#d3b5ff"/>
+  </g>
+  <g transform="rotate(335) translate(338,0)">
+    <circle r="11" fill="#9763ff" filter="url(#glow)"/>
+    <circle r="4" fill="#d3b5ff"/>
+  </g>
+  <g transform="rotate(42) translate(292,0)">
+    <circle r="11" fill="#9763ff" filter="url(#glow)"/>
+    <circle r="4" fill="#d3b5ff"/>
+  </g>
+  <g transform="rotate(222) translate(390,0)">
+    <circle r="11" fill="#9763ff" filter="url(#glow)"/>
+    <circle r="4" fill="#d3b5ff"/>
+  </g>
+  <g transform="rotate(21) translate(451,0)">
+    <circle r="11" fill="#9763ff" filter="url(#glow)"/>
+    <circle r="4" fill="#d3b5ff"/>
+  </g>
+  <g transform="rotate(71) translate(338,0)">
+    <circle r="11" fill="#9763ff" filter="url(#glow)"/>
+    <circle r="4" fill="#d3b5ff"/>
+  </g>
+</svg>

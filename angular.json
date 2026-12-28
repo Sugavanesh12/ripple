@@ -18,7 +18,6 @@
             "browser": "apps/report-ui/src/main.ts",
             "index": "apps/report-ui/src/index.html",
             "tsConfig": "apps/report-ui/tsconfig.app.json",
-            "styles": ["apps/report-ui/src/styles.css"],
             "assets": [{"glob": "**/*", "input": "apps/report-ui/public", "output": "/"}]
           }
         },

@@ -4,6 +4,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | Storytelling homepage | Show the saved £10 regression and preserve report links | Unavailable | Unavailable | Explain the problem before opening technical evidence | Local checks passed. See [verification and limitations](#december-26-storytelling-homepage). | This commit | User kept the existing report as Developer view. Clarified the booking total, enlarged mobile crops and separated the saved sample from PR discovery. |
 | 2026-12-20 | Local verification | Confirm adapter results, public sample and release evidence | gpt-6.3-astra | Unavailable | Verify saved results independently and preserve incomplete checks | Final catalog run and booking control passed. Hosted dynamic behavior remains planned. | Uncommitted | Repeated the catalog test after losing the earlier exit status. Kept the sample separate from deployment evidence. |
 | 2026-12-22 | Changed-line release verification | Verify merged tracer and a fresh hosted report | gpt-6.2-sol | Unavailable | Confirm that Git hunks survive the public report pipeline | Merged main and the fresh PR #16 report passed local and hosted checks. | 4612cdf, demo 9b436ff | User requested post-merge checks and independent hosted verification. |
 | 2026-12-22 | Changed-line evidence | Restore bounded Git hunks to new reports | gpt-6.2-sol | Unavailable | Show what actually changed beside route evidence | Local Action replay, artifact validation and desktop and mobile rendering passed. Hosted verification awaits a new run with the fix. | Uncommitted | User asked to preserve the main evidence update, use independent review, and show files before committing. |
@@ -552,3 +553,29 @@ The two subagents independently confirmed the merge, deployment, report metadata
 | npm.cmd run benchmark | 0 | run-3zpEvy completed in 885.64 seconds after the initial launch was blocked by the automatic approval service usage limit. Twelve caught, B11 missed, B06 and B12 incomplete, all four controls safe, zero false alarms. |
 
 Hosted browser checks and captures completed on December 23 after the approval service became available. Desktop and mobile screenshots are saved locally under test-results/release as hosted-pr16-desktop.png and hosted-pr16-mobile.png.
+
+## December 26 storytelling homepage
+
+The linked Ripple worktree started from main at 26d8ff0 (PR #17) on `codex/storytelling-homepage`. The root uses the bundled planted-bug comparison. The ticket is an illustration. Its totals, the diff, the four route classifications and the before and after crops come from the saved replay. **Full report** opens that sample. **Developer view** opens current PR discovery and folder import. Explicit report URLs take precedence.
+
+The user approved the story mockup, requested specialist review and asked to see desktop and mobile screenshots before committing. Separate agents worked on the sample adapter, browser coverage and compatibility review. Three simulated first-time reviewers looked at the rendered application from the perspectives of a judge, a mobile visitor and an Angular developer. They understood the £10 increase but wanted clearer context, bigger comparisons and an explanation of the missed and incomplete cases. A fourth simulated reviewer looked at the final desktop version as a small-team product lead. They would try a single checkout flow but highlighted the risk of unexercised interactions. These were simulated reviews, with no external customer interviews.
+
+The revised opening explains the extra £10 without a bike and the two unexpected screens. The mobile view stacks the captures. Independent source review prompted stronger old-price contrast, an accessible price comparison, forced-colors support and a link to the verification that completed all four controls. The follow-up review found no serious remaining issue. It also caught the distinction between the unchanged rail fare and the increased booking total.
+
+All commands below ran from the linked repository root using Node 24.16.0. Browser captures and build output remain ignored.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd run lint` | 0 | Angular compilation, script syntax and whitespace checks passed. |
+| `npm.cmd test` | 0 | 53 Node and 4 Angular tests passed. |
+| `npm.cmd run test:report` with `RIPPLE_REPORT_PORT=4222` | 0 | 62 Chromium cases across desktop and mobile, including the story, literal diff, keyboard selection, axe checks, explicit report priority, import and live evidence checks using fixtures. |
+| `npm.cmd run test:flows` | 0 | 10 booking cases passed across desktop and mobile. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | 18 publisher and Pages tests passed. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | Six Action tests passed. |
+| `npm.cmd run build` | 0 | Booking and report production builds passed. |
+| `node node_modules/@angular/cli/bin/ng.js build report-ui --base-href /ripple/ --output-path test-results/story-pages` | 0 | Built the local Pages preview. |
+| `npm.cmd run benchmark` | 0 | Frozen run run-FjYXNC completed 19 cases in 614.94 seconds. Caught 12/15. B11 missed the unclicked reset. B06 timed out waiting for the confirmation request and B12 could not select the traveller control. All four controls were safe, with zero false alarms. Three expected route/signal pairs were missing and two extra pairs appeared in B04 and B13. |
+
+A separate Playwright check served the local production files under the Pages path in Chromium. The first visual check found that the ticket badge overlapped the price bounds by up to two pixels. The spacing was corrected and covered by a regression assertion. The ad hoc check initially assumed one PR slider and then read the count before rendering finished. Waiting for both sliders and testing each with the keyboard passed. At widths 320, 375, 390, 768, 900, 1081, 1280 and 1440 there was no horizontal overflow. The homepage and sample made no discovery calls. Developer discovery used a simulated empty GitHub response. The direct PR #16 check used the public report and screenshots with the local application and showed the real label diff without a freshness badge.
+
+Local production screenshots are under `test-results/release/story-*.png`. The story has not been deployed. Hosted verification and comparison of a future commit against its parent are **planned**. At local review, the changes were uncommitted. The user subsequently approved these 15 files for a commit, branch push and draft PR against main. Merge and deployment remain on hold.

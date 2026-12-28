@@ -11,6 +11,7 @@ import {visualEvidenceIds} from '../../../packages/contracts/src/report-summary.
   imports: [JsonPipe],
   selector: 'ripple-overview',
   templateUrl: './overview.html',
+  styleUrl: './styles.css',
 })
 class Overview {
   readonly mainAnchor = location.pathname + location.search + '#main';
@@ -96,4 +97,14 @@ class Overview {
     }
   }
 }
-bootstrapApplication(Overview).catch(console.error);
+async function start() {
+  const query = new URLSearchParams(location.search);
+  if (query.has('report') || query.get('view') === 'developer') {
+    return bootstrapApplication(Overview);
+  }
+  const {Story} = await import('./story');
+  document.title = 'Ripple · The £10 surprise';
+  return bootstrapApplication(Story);
+}
+
+start().catch(console.error);
