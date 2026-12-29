@@ -4,6 +4,8 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 | Report publication | Retry transient failures when staging retained Pages evidence | Unavailable | Unavailable | Preserve the new report and verified history through a temporary outage | [Local verification](#december-28-report-publication-retries) preserved ten reports and verified 175 files. Hosted verification is planned. | This commit | User approved these four files for a branch push and draft PR only. User requested an isolated branch and independent checks. A real read timeout during the 503 rehearsal prompted a shared retry limit for both failures. |
+| 2026-12-28 | Post-merge verification | Verify PR #18, live homepage, Developer view and retained reports | Unavailable | Unavailable | Confirm the deployed story and preserve the limits of current and historical PR evidence | [Verification results](#december-28-merged-homepage-and-live-verification). Main deployment passed. PR #18 has an artifact only. | fc0bc56 | User requested independent hosted checks. Distinguished the earlier HTTP 503 from the later successful deployment. |
 | 2026-12-26 | Storytelling homepage | Show the saved £10 regression and preserve report links | Unavailable | Unavailable | Explain the problem before opening technical evidence | Local checks passed. See [verification and limitations](#december-26-storytelling-homepage). | This commit | User kept the existing report as Developer view. Clarified the booking total, enlarged mobile crops and separated the saved sample from PR discovery. |
 | 2026-12-20 | Local verification | Confirm adapter results, public sample and release evidence | gpt-6.3-astra | Unavailable | Verify saved results independently and preserve incomplete checks | Final catalog run and booking control passed. Hosted dynamic behavior remains planned. | Uncommitted | Repeated the catalog test after losing the earlier exit status. Kept the sample separate from deployment evidence. |
 | 2026-12-22 | Changed-line release verification | Verify merged tracer and a fresh hosted report | gpt-6.2-sol | Unavailable | Confirm that Git hunks survive the public report pipeline | Merged main and the fresh PR #16 report passed local and hosted checks. | 4612cdf, demo 9b436ff | User requested post-merge checks and independent hosted verification. |
@@ -579,3 +581,60 @@ All commands below ran from the linked repository root using Node 24.16.0. Brows
 A separate Playwright check served the local production files under the Pages path in Chromium. The first visual check found that the ticket badge overlapped the price bounds by up to two pixels. The spacing was corrected and covered by a regression assertion. The ad hoc check initially assumed one PR slider and then read the count before rendering finished. Waiting for both sliders and testing each with the keyboard passed. At widths 320, 375, 390, 768, 900, 1081, 1280 and 1440 there was no horizontal overflow. The homepage and sample made no discovery calls. Developer discovery used a simulated empty GitHub response. The direct PR #16 check used the public report and screenshots with the local application and showed the real label diff without a freshness badge.
 
 Local production screenshots are under `test-results/release/story-*.png`. The story has not been deployed. Hosted verification and comparison of a future commit against its parent are **planned**. At local review, the changes were uncommitted. The user subsequently approved these 15 files for a commit, branch push and draft PR against main. Merge and deployment remain on hold.
+
+## December 28 merged homepage and live verification
+
+[PR #18](https://github.com/Sugavanesh12/ripple/pull/18) merged into `main` at `fc0bc56`. From the clean linked Ripple worktree, `git switch main` and `git pull --ff-only origin main` succeeded. The first parent is `26d8ff0`. The second parent is the approved 15-file commit `7c45021`. The ancestry check exited 0 and the merge tree matched the feature commit. The [main Pages build and deployment](https://github.com/Sugavanesh12/ripple/actions/runs/52232514597) succeeded.
+
+### Hosted checks
+
+Three independent browser reviewers checked the public site without mocked responses.
+
+- The [homepage](https://sugavanesh12.github.io/ripple/) showed the labelled booking example and illustrated £120 to £130 change at 1440×950 and 390×844. Keyboard users could open the saved code change and select all four screens, including at 320 px. All eight crops decoded. Trip and Review showed possible side effects. Travellers and Extras were intended. The homepage made no GitHub API requests and showed no horizontal overflow.
+- [Developer view](https://sugavanesh12.github.io/ripple/?view=developer) correctly withheld the old PR #16 verdict at 1440×1000 and 375×812. It offered a recovery link to PR #16. Its saved base was `4612cdf`, behind the deployed `fc0bc56`. The sample opened four screens with two possible side effects. Return navigation worked. A missing favicon produced a cosmetic 404. The initial permission review for a local Node browser command timed out, so the reviewer used Playwright MCP. A separate Chromium check took the loaded page offline and imported the public replay folder. Four cards and eight images loaded without a verification badge. No PR was modified to generate fresh evidence. A live positive freshness check on this version remains **planned**.
+- The [PR #16 report](https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json) showed the literal line 16 edit from “Total due” to “Total due today”. The [PR #13 report](https://sugavanesh12.github.io/ripple/?report=reports/pr-13/report.json) explained that code lines were unavailable. Both showed one checked route and two intended changes, with six images and two keyboard-operated sliders each at 1440×1000 and 375×812. Neither claimed current verification. All 32 indexed files across these two reports matched their published SHA-256 values.
+- A separate 1280×850 browser pass opened eight of the nine [indexed reports](https://sugavanesh12.github.io/ripple/reports/index.json) on its first attempt (exit 1). PR #13 timed out after 18 seconds and passed on retry (exit 0). All nine retained reports opened across those attempts.
+
+The [PR #18 replay](https://github.com/Sugavanesh12/ripple/actions/runs/51983828395) checked four routes with zero findings. Its [comment](https://github.com/Sugavanesh12/ripple/pull/18#issuecomment-8099243174) linked the run and artifact only. The [pre-merge evidence staging job](https://github.com/Sugavanesh12/ripple/actions/runs/51983976539/job/160726692202) failed with HTTP 503 fetching a previously published file in `retain`. That deployment was skipped. PR #18 was absent from the index, and a manually constructed report URL returned 404 with “Check incomplete”. The later successful main deployment did not regenerate that PR report.
+
+### Local checks on fc0bc56
+
+Commands ran from the repository root with Node 24.16.0. The integration runs overlapped the benchmark, so timings describe this run only.
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm.cmd run lint` | 0 | Angular, syntax and whitespace checks passed. |
+| `npm.cmd test` | 0 | 53 Node tests and four Angular tests passed. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | 18 publisher and Pages tests passed. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | Six analyzer tests passed. |
+| `npm.cmd run test:report` with `RIPPLE_REPORT_PORT=4222` | 0 | 62 desktop and mobile Chromium tests passed. |
+| `npm.cmd run test:flows` | 0 | 10 booking browser tests passed. |
+| `npm.cmd run build` | 0 | Booking and report production builds passed. |
+| `npm.cmd run ripple -- --base 26d8ff038e0969038c65fe6e05f0b3bbb111c988 --head fc0bc568eff91c7cd2dc87f5af56bd80a50942fb` | 0 | No intent. Global and unresolved changes selected all four booking routes. Both revisions passed all four with nine checkpoints each. Zero findings and no diagnostics in run-vxRrir. |
+| `npm.cmd run test:capture` | 0 | Five tests passed. Identical booking builds had no differences. A planted shared change with step 2 intent flagged the step 4 total. Request, console, accessibility and delayed-update attribution checks passed. |
+| `npm.cmd run benchmark` | 0 | Frozen run `run-HRybzU` completed 19 cases in 544.16 seconds. Caught 12 of 15 bugs. B11 missed the unclicked reset. B06 timed out waiting for a request and B12 could not select the traveller control. All four controls passed with zero false alarms. Three expected route and signal pairs were missing and two additional pairs appeared in B04 and B13. |
+| `npm.cmd run test:catalog` | 0 | All four scenarios passed in `case-uGjbJe`. Identical builds had no differences. The title edit stayed on the intended catalog route. The shared price change reached the basket. The interrupted checkout was incomplete and preserved the subtotal and error screenshots. Setup took 32.9 seconds. Ripple took 100.03, 85.78, 85.72, 92.86 seconds respectively. |
+
+## December 28 report publication retries
+
+Branched `codex/retry-report-publication` from `main` at `fc0bc56` and preserved the earlier PR #18 verification above. The [failed staging job](https://github.com/Sugavanesh12/ripple/actions/runs/51983976539/job/160726692202) stopped at the first HTTP 503 while copying a retained public file.
+
+Each public index, JSON or PNG download now gets up to three attempts in total for HTTP 503, a read timeout or a wrapped connection timeout. Ripple closes HTTP errors before waiting one second and then two seconds. Successful files are not downloaded again. The same size limits, checksums, redirect rules and report retention limits still apply. An initial index 404 retains the existing first-deployment behavior. A 404 following a transient error cannot reset the index. An initial 404 on an established site remains a risk because it is indistinguishable from a missing first index.
+
+Only staging reads changed. A persistent outage stops staging before the new index is written. No workflow permissions, comment writes or deployment steps changed. The PR artifact remains the fallback. These local checks did not publish PR #18 or deploy the fix.
+
+| Command from the linked repository root | Exit | Observed result |
+| --- | --- | --- |
+| `python -B -m unittest discover -s packages/action/test -p test_pages_evidence.py` | 1 then 0 | The original publisher failed the four new 503 regression tests. The first revision then failed a new timeout regression. All 11 Pages tests passed with the final changes, including the mixed 503, timeout and 404 sequence and a one-byte size overrun. |
+| `npm.cmd run lint` | 0 | Angular, syntax and whitespace checks passed. |
+| `npm.cmd test` | 0 | 53 Node and four Angular tests passed. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | 24 publisher and Pages tests passed after adding the timeout and remaining-byte checks. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | Six analyzer tests passed. |
+| `npm.cmd run test:report` with `RIPPLE_REPORT_PORT=4222` | 0 | 62 desktop and mobile browser cases passed. |
+| `npm.cmd run test:flows` | 0 | Ten booking browser cases passed. |
+| `npm.cmd run build` | 0 | Both production builds passed. |
+| `npm.cmd run benchmark` | 0 | Run `run-uvJEo9` completed all 19 frozen cases in 437.63 seconds. Twelve of 15 bugs caught, B11 missed, B06 and B12 incomplete, four safe controls and zero false alarms. |
+
+Independent source review found no blocking regressions. Two separate inline Python probes (`python -B -`, exit 0) exercised eight offline cases and seven loopback HTTP cases. They checked per-file retries, response cleanup, redirect rejection, missing files, exhausted retries, checksums and byte limits. The initial offline probe assumed a filesystem order and was corrected to check delays by path. An additional loopback timeout probe was stopped without a result. Three mixed-error probes at the HTTP opener boundary passed with a single three-attempt budget. No external publication was triggered.
+
+A local staging rehearsal (`python -B -`) packaged the saved `run-t0CD13` comparison for PR #18 and used the public Pages archive as a read-only source. The initial attempt recovered from a simulated 503 on a PR #16 image but then stopped on a real 20-second read timeout (exit 1). The revised run recovered from the simulated 503 and four real timeouts on screenshots from PRs #9, #12, #11 and #10 (exit 0). It kept the nine existing index entries unchanged, added the local candidate and verified the SHA-256 values of all 175 staged files across ten reports. Output stayed in a temporary directory. Hosted verification after merge is **planned**.

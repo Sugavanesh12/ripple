@@ -34,7 +34,9 @@ The Overview checks the target branch tip as well as the base reported by the PR
 2. **Replay the same steps before and after.** Playwright runs the booking flows on both builds. Ripple compares screenshots, API requests, console errors, and accessibility findings.
 3. **Show what needs review.** Add one standalone line such as `ripple-intent: /booking/step-4` to the PR description. Changes on that route are marked intended and stay visible. Differences elsewhere are flagged as possible side effects. Without a valid intent, every observed difference goes to review. **Check incomplete** means part of the comparison could not finish.
 
-For qualifying demo PRs, the comment links to the browser report after deployment. The workflow artifact is available as a fallback. The public demo uses mock data and keeps reports for the latest 20 published PRs. Anyone can view published reports and screenshots. Use access-controlled hosting for private screens or code.
+For qualifying demo PRs, the comment links to the browser report after deployment. If Pages returns HTTP 503 or times out while Ripple copies an existing report, screenshot or index, Ripple retries that file after one second and again after two seconds. If it still cannot fetch the file, publication stops and the previous site stays online. Use the report artifact linked from the PR comment in that case.
+
+The public demo uses mock data and keeps reports for the latest 20 published PRs. Anyone can view published reports and screenshots. Use access-controlled hosting for private screens or code.
 
 ## Quick start
 
