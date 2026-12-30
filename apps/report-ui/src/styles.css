@@ -132,6 +132,10 @@ h1 {
   color: white;
 }
 
+.hero.neutral {
+  border-color: #c3caff;
+}
+
 .hero.clear {
   border-color: #72edcc;
 }
@@ -529,7 +533,15 @@ h1 {
 }
 
 select {
-  max-width: 100%;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 5px 0 14px;
+  padding: 6px 8px;
+  background: #0b1020;
+  color: inherit;
+  border: 1px solid #858eaf;
+  border-radius: 6px;
 }
 
 @keyframes ring {
@@ -569,7 +581,7 @@ select {
     text-align: left;
   }
   .hero,.map {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
   .hero {

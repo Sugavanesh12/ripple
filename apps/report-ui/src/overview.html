@@ -5,33 +5,40 @@
 <main id="main" tabindex="-1" class="wrap">
 <p class="help" id="folder-help">Extract the report ZIP, then select its folder.</p>
 <div class="title"><h1>Report overview</h1>@if(sample()){<span class="sample">Planted-bug sample</span>}
-@else if(currentPr(); as pr){<span class="sample">PR #{{pr}} · verified at load</span>}</div>
+@else if(currentPr(); as pr){<span class="sample">PR #{{pr}} · verified at load</span>}
+@else if(snapshotPr(); as pr){<span class="sample">PR #{{pr}} · Saved snapshot</span>}</div>
 <p class="intro">Ripple compares screens before and after a code change and flags differences outside your intended routes.
 @if(!sample()){ <a href="?report=replay/report.json">Open the sample report</a>}</p>
 @if(error()){<p role="alert" class="alert"><b>Check incomplete.</b> {{error()}}</p>}
 @if(data(); as d){
 @let v = d.view;
-@let clear = !v.incomplete && !v.unexpected && v.checked === v.affected;
+@let unaffected = !v.incomplete && v.affected === 0;
+@let clear = v.affected > 0 && !v.incomplete && !v.unexpected && v.checked === v.affected;
 @let target = d.cards.findIndex(isPossible);
 @let gap = d.cards.findIndex(isUnchecked);
 @let next = d.cards[target >= 0 ? target : gap >= 0 ? gap : d.cards.findIndex(hasChanges)];
-<section class="hero" [class.clear]="clear" [class.warning]="v.incomplete">
+<section class="hero" [class.clear]="clear" [class.neutral]="unaffected" [class.warning]="v.incomplete">
 <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="verdict"><span class="cap"><span aria-hidden="true">{{clear ? '✓' : '△'}}</span> Run verdict</span>
+<div class="verdict"><span class="cap"><span aria-hidden="true">{{unaffected ? 'ⓘ' : clear ? '✓' : '△'}}</span> Run verdict</span>
+@if(unaffected){
+<h2>No affected screens</h2>
+<p>No screen checks ran.</p>
+}@else{
 <h2>{{clear ? 'All clear' : v.headline}}</h2>
-<p>{{v.reason || (clear ? 'No side effects found.' : 'Changes outside the declared intent need review.')}}</p>
-<span class="intent">Intended routes · {{d.report.intent.routes?.join(', ') || d.report.intent.route || d.report.intent.status}}</span></div>
+<p>{{v.reason || (clear ? 'No side effects found.' : 'Changes outside the declared intent need review.')}}</p>}
+@if(!unaffected){<span class="intent">Intended routes · {{d.report.intent.routes?.join(', ') || d.report.intent.route || d.report.intent.status}}</span>}</div>
 <div class="next"><span class="cap">Do this next</span>
-@if(next){<p>{{next.possible ? 'Review the unexpected change on this screen.' : next.reason ? 'Inspect the missing evidence and rerun the check.' : 'Confirm the intended changes look right.'}}</p>
+@if(unaffected){<p>Review the changed files below to confirm the scope.</p>}
+@else if(next){<p>{{next.possible ? 'Review the unexpected change on this screen.' : next.reason ? 'Inspect the missing evidence and rerun the check.' : 'Confirm the intended changes look right.'}}</p>
 <button (click)="openScreen(next.url,true)">Review {{next.url}} →</button>}
 @else {<p>{{v.incomplete ? 'Inspect the run details and rerun the check.' : 'Continue your review with the checked screens below.'}}</p>}</div>
 </section>
 <div class="coverage">@for(stat of [[v.affected,'Affected'],[v.checked,'Checked'],[v.unchecked,'Not checked'],[v.errors,'Errors']];track $index){<div><b>{{stat[0]}}</b> {{stat[1]}}</div>}</div>
 <section aria-labelledby="impact"><div class="section-head"><div><p class="cap">Change evidence</p><h2 id="impact">Impact map</h2></div>
-<div class="legend"><span class="mint">◇ Intended</span><span class="amber">△ Possible side effect</span></div></div>
+@if(!unaffected){<div class="legend"><span class="mint">◇ Intended</span><span class="amber">△ Possible side effect</span></div>}</div>
 <div class="map"><div class="source">
 @if(v.sources.length > 1){<label>Changed file <select #file (change)="sourceIndex.set(+file.value)">@for(s of v.sources;track $index){<option [value]="$index">{{s.file.path}}</option>}</select></label>}
-@if(v.sources[sourceIndex()];as s){<p class="cap">Changed file</p><h3>{{filename(s.file.path)}}</h3><small>{{s.file.path}}</small>
+@if(v.sources[sourceIndex()];as s){@if(v.sources.length === 1){<p class="cap">Changed file</p>}<h3>{{filename(s.file.path)}}</h3><small>{{s.file.path}}</small>
 @if(s.file.patch?.text;as patch){<pre class="patch">@for(line of patch.split('\n');track $index){<code [class.plus]="line.startsWith('+')" [class.minus]="line.startsWith('-')">{{line}}</code>}</pre>}
 @else {<p>Code lines not available for this report</p>}
 @if(s.file.patch?.note){<small>{{s.file.patch?.note}}</small>}
@@ -53,7 +60,12 @@
 @let before=d.source.asset(f.baseEvidence); @let after=d.source.asset(f.headEvidence);
 @if(before && after){<div class="slider"><img [src]="before" alt="Before"><img class="overlay" [src]="after" alt="After" [style.clip-path]="'inset(0 0 0 '+range.value+'%)'"><i [style.left.%]="+range.value"></i></div>
 <label>Before / after <input #range type="range" min="0" max="100" value="50" (input)="range.setAttribute('aria-valuetext',range.value+' percent before')" aria-label="Before and after screenshot comparison"></label>
-<div class="links"><a [href]="before">Full before image</a><a [href]="after">Full after image</a>@if(d.source.asset(f.diffImage);as diff){<a [href]="diff">Pixel difference</a>}</div>}
+@let targetWindow = before.startsWith('blob:') ? '_blank' : '_self';
+<div class="links">
+<a [href]="before" [target]="targetWindow" rel="noopener">Full before image</a>
+<a [href]="after" [target]="targetWindow" rel="noopener">Full after image</a>
+@if(d.source.asset(f.diffImage);as diff){<a [href]="diff" [target]="targetWindow" rel="noopener">Pixel difference</a>}
+</div>}
 @else{<p>Image unavailable</p>}}
 @else {<small>Before</small><pre>{{f.baseEvidence ?? 'No recorded value'}}</pre><small>After</small><pre>{{f.headEvidence ?? 'No recorded value'}}</pre>}
 </section>}
@@ -61,7 +73,7 @@
 @for(p of side.points;track $index){@if(p[ch.key];as rows){@for(row of rows;track $index){<pre>{{row | json}}</pre>} @empty {<p>{{p.id}} · None recorded</p>}}}
 @empty{<p>Not checked · No capture for this screen.</p>}}</details>}
 <details><summary>Code path</summary>@for(path of c.paths;track $index){<p>{{path.changedFile}} @for(edge of path.edges;track $index){ → {{edge.to}}}</p>} @empty{<p>No dependency path recorded.</p>}</details>
-</div>}</div></article>} @empty {<p>No affected screens.</p>}</div></div></section>
+</div>}</div></article>} @empty {<p>{{v.incomplete ? 'Screen coverage could not be confirmed.' : 'No affected screens.'}}</p>}</div></div></section>
 <details class="technical"><summary>Show technical details</summary><p>Base <code>{{d.report.trace.base}}</code> → Head <code>{{d.report.trace.head}}</code></p>
 <p>{{v.findings.length}} changes · {{v.intended}} intended · {{v.unexpected}} possible side effects</p><h3>Changed files</h3>@for(f of d.report.trace.changedFiles;track $index){<p>{{f.status}} · {{f.path}}</p>}
 <h3>Raw findings</h3>@for(f of d.report.findings;track $index){<details><summary>Finding {{$index+1}} · {{f.route}} · {{signals[f.signal]}}</summary><pre>{{f | json}}</pre></details>}
