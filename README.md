@@ -8,11 +8,13 @@ The Angular adapter is a source-based prototype. The repository includes a booki
 
 ## Try the demo
 
-The [Ripple homepage](https://sugavanesh12.github.io/ripple/) will show this story after deployment. The [local version](#quick-start) tells the story of a planted £10 increase in the booking total using a saved booking run. Choose **Trace the £10 change**, then expand the shared file or select a screen to see its captured totals. The illustrated ticket summarises the trip. The before and after crops come from the actual comparison. The homepage works without GitHub API access.
+The [Ripple homepage](https://sugavanesh12.github.io/ripple/) and [local version](#quick-start) show how a shared fare change adds £10 to a booking. The story uses a saved comparison of the Angular demo. Choose **Trace the £10 change**, then expand the shared file or select a screen to see its captured totals. The illustrated ticket summarises the trip. The before and after crops come from the actual comparison. The homepage works without GitHub API access.
 
 Choose **Full report** to open the [explicit sample report](https://sugavanesh12.github.io/ripple/?report=replay/report.json) and expand the card for `/booking/step-4`. The bundled example shows **Total due** rising from **£120 to £130**. Steps 2 and 3 were declared intended in that example, so Ripple flags the changes on steps 1 and 4 for review.
 
 For a real pull request, [PR #16](https://github.com/Sugavanesh12/ripple/pull/16) changed “Total due” to “Total due today” on step 4. The [PR comment](https://github.com/Sugavanesh12/ripple/pull/16#issuecomment-7943292028) reported **1/1 affected route checked, 2 intended changes and 0 possible side effects**. Its [direct report](https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json) shows the saved comparison while retained.
+
+Direct PR reports carry the PR number and a **Saved snapshot** label. Use Developer view to check freshness. A **No affected screens** verdict means no screen checks ran. **All clear** requires at least one affected screen, complete coverage and no possible side effects. Intended changes still need review.
 
 ## What Developer view opens
 

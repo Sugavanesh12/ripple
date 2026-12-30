@@ -4,6 +4,9 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 | Review fixes | [Resolve the final demo review](#december-30-review-fixes) | Unavailable | Unavailable | Make coverage, saved evidence and the Angular PR workflow clear to a first-time reviewer | Verified the local production build against published PR data and checked mobile, keyboard and image navigation. | `codex/final-review-polish` | The user requested all review fixes before committing. Independent checks prompted a contrast fix, consistent job summaries and explicit handling of failed traces with no routes. |
+| 2026-12-30 | Hackathon review | [Complete the catalog retry](#december-30-catalog-integration-follow-up) and [review the live demo](#december-30-live-hackathon-review) | Unavailable | Unavailable | Check what a judge can verify without setup | The unchanged catalog retry passed four scenarios. Five independent reviewers assessed the site. All 13 report views opened. | `c1b72e1` | Kept the original failed install evidence. Flagged zero-coverage wording, historical snapshot context and mobile overflow for follow-up. |
+| 2026-12-29 | Post-merge verification | Check [PR #19](https://github.com/Sugavanesh12/ripple/pull/19) on main and verify retained reports | Unavailable | Unavailable | Check that the published demo and old report links still work after the retry fix | [Verification results](#december-29-publication-after-pr-19) include a successful Pages deployment and 175 matching file checksums across ten reports. | `c1b72e1` | The live run logged no retry. The 503 was injected locally. The archive still excludes PR #18. |
 | 2026-12-28 | Report publication | Retry transient failures when staging retained Pages evidence | Unavailable | Unavailable | Preserve the new report and verified history through a temporary outage | [Local verification](#december-28-report-publication-retries) preserved ten reports and verified 175 files. Hosted verification is planned. | This commit | User approved these four files for a branch push and draft PR only. User requested an isolated branch and independent checks. A real read timeout during the 503 rehearsal prompted a shared retry limit for both failures. |
 | 2026-12-28 | Post-merge verification | Verify PR #18, live homepage, Developer view and retained reports | Unavailable | Unavailable | Confirm the deployed story and preserve the limits of current and historical PR evidence | [Verification results](#december-28-merged-homepage-and-live-verification). Main deployment passed. PR #18 has an artifact only. | fc0bc56 | User requested independent hosted checks. Distinguished the earlier HTTP 503 from the later successful deployment. |
 | 2026-12-26 | Storytelling homepage | Show the saved £10 regression and preserve report links | Unavailable | Unavailable | Explain the problem before opening technical evidence | Local checks passed. See [verification and limitations](#december-26-storytelling-homepage). | This commit | User kept the existing report as Developer view. Clarified the booking total, enlarged mobile crops and separated the saved sample from PR discovery. |
@@ -638,3 +641,97 @@ Only staging reads changed. A persistent outage stops staging before the new ind
 Independent source review found no blocking regressions. Two separate inline Python probes (`python -B -`, exit 0) exercised eight offline cases and seven loopback HTTP cases. They checked per-file retries, response cleanup, redirect rejection, missing files, exhausted retries, checksums and byte limits. The initial offline probe assumed a filesystem order and was corrected to check delays by path. An additional loopback timeout probe was stopped without a result. Three mixed-error probes at the HTTP opener boundary passed with a single three-attempt budget. No external publication was triggered.
 
 A local staging rehearsal (`python -B -`) packaged the saved `run-t0CD13` comparison for PR #18 and used the public Pages archive as a read-only source. The initial attempt recovered from a simulated 503 on a PR #16 image but then stopped on a real 20-second read timeout (exit 1). The revised run recovered from the simulated 503 and four real timeouts on screenshots from PRs #9, #12, #11 and #10 (exit 0). It kept the nine existing index entries unchanged, added the local candidate and verified the SHA-256 values of all 175 staged files across ten reports. Output stayed in a temporary directory. Hosted verification after merge is **planned**.
+
+## December 29 publication after PR 19
+
+From the clean Ripple worktree root, `git switch main` and `git pull --ff-only origin main` succeeded. Local main and origin/main matched merge `c1b72e10b9fcba60d2f781215c18bdf528a2dbbb`. The first parent was `fc0bc568eff91c7cd2dc87f5af56bd80a50942fb`. The second parent was the approved PR head `0029985b7ae78430e41f72fb59b80799eab52003`. `git merge-base --is-ancestor 0029985 HEAD` exited 0 and `git diff --stat 0029985 HEAD` showed no changes.
+
+[Pages run 52573746934](https://github.com/Sugavanesh12/ripple/actions/runs/52573746934) staged the archive, built and deployed successfully. The comment job was skipped on the main push. There was no retry message in the staging log. Recovery from a real hosted 503 remains unverified.
+
+- Read-only Chromium checks (`node --input-type=commonjs -`, exit 0) loaded the [homepage](https://sugavanesh12.github.io/ripple/) and all four screen cards. At 390 pixels wide the page had no horizontal overflow. The [labelled sample](https://sugavanesh12.github.io/ripple/?report=replay/report.json) showed two screens with possible side effects.
+- The [PR #19 comment](https://github.com/Sugavanesh12/ripple/pull/19) linked to the [published snapshot](https://sugavanesh12.github.io/ripple/?report=reports/pr-19/report.json) for run `52347347924`, attempt 1. Both showed four checked routes and no side effects. This snapshot predates the merge.
+- [PR #16](https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json) showed the intended step 4 edit from `Total due` to `Total due today`. The [developer view](https://sugavanesh12.github.io/ripple/?view=developer) correctly withheld a current verdict because #16 was behind main. No new PR or replay was triggered.
+- A temporary local staging run (`python -B -`, exit 0) used the merged `retain` function and the public archive. A simulated HTTP 503 on the first request for `reports/pr-19/report.json` caused a one-second retry. Only that file needed a second attempt. All ten index entries were unchanged and all 175 staged files matched their published SHA-256 values. PR #18's failed publication was not backfilled.
+
+Checks ran from the repository root with Node 24.16.0. No route intent was declared for the merge.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd run lint` | 0 | Angular, syntax and whitespace checks passed. |
+| `npm.cmd test` | 0 | 53 Node tests and four Angular tests passed. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | 24 publisher and Pages tests passed. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | Six analyzer tests passed. |
+| `npm.cmd run test:report` with `RIPPLE_REPORT_PORT=4222` | 0 | 62 desktop and mobile browser cases passed. |
+| `npm.cmd run test:flows` | 0 | Ten booking browser cases passed. |
+| `npm.cmd run build` | 0 | Both production Angular builds passed. |
+| `npm.cmd run ripple -- --base fc0bc568eff91c7cd2dc87f5af56bd80a50942fb --head c1b72e10b9fcba60d2f781215c18bdf528a2dbbb` | 0 | Run `run-fDoXWk` selected all four routes. All passed on both builds with zero findings and no diagnostics. |
+| `npm.cmd run benchmark` | 0 | Run `run-Y4WKMx` finished all 19 cases in 924.53 seconds. Ripple caught 12 of 15 planted bugs (80%), missed one and left two incomplete. All four safe controls passed with zero false alarms. |
+| `npm.cmd run test:capture` | 0 | All five tests passed. Identical builds gave zero findings in `run-pcTJZz`. With step 2 intent the planted shared fare change flagged the step 4 total in `run-3BB0MR`. The suite also checked request, console and axe signals and delayed updates across routes. |
+| `npm.cmd run test:catalog` | 1 | In `case-UYY6i5` identical builds were clear. Both temporary `npm ci` commands failed during the intended-only case. The suite stopped at the coverage assertion before the shared and interrupted cases. |
+
+### December 29 frozen benchmark
+
+In `run-Y4WKMx`, Ripple caught **12 of 15 planted bugs** in the booking app, missed one and left two incomplete. All four safe controls passed with **zero false alarms**. The 19 cases took 924.53 seconds. [Earlier runs and per-case analysis](../benchmark/RESULTS.md#after-fix) cover the same frozen cases.
+
+The frozen baseline and expectations hash matched `run-uvJEo9`, and all 19 case outcomes agreed. B11 was missed because replay never clicked Book another trip. B06 waited for POST after the change to GET. B12 could no longer locate the traveller control by its accessible label. Both timeouts counted as incomplete. Two additional step 4 signals appeared on caught bugs, a request change for B04 and a visual change for B13. Neither occurred on a safe control.
+
+## December 30 catalog integration follow-up
+
+The first catalog attempt crossed midnight. In `run-LlbFHC` the compiler passed, but both base and head reported installation errors for `/catalog` before capture. The comparison recorded 7,715.06 seconds elapsed. The saved diagnostics include a dependency deprecation warning and do not establish why the installs stopped. The assertion correctly rejected incomplete coverage.
+
+On December 30, `npm.cmd run test:catalog` from the same root exited 0 on an isolated retry without code, test or dependency changes. All four scenarios in `case-gSRrJO` passed their assertions. Setup took 28.37 seconds. Times below cover the Ripple comparison for each case. The compiler passed all four.
+
+| Case | Seconds | Result |
+| --- | --- | --- |
+| Identical | 72.31 | Clear with no findings across both routes. |
+| Intended | 64.21 | Clear with a visual change confined to the intended catalog route. |
+| Shared | 109.86 | Review required. The shared price change also affected the basket. |
+| Interrupted | 99.77 | Incomplete as expected. The basket failed on head. Both the subtotal and error screenshots were present and nonempty. |
+
+## December 30 live hackathon review
+
+Five independent Codex reviewers checked the story, developer evidence, accessibility, PR freshness and project claims. These were agent reviews, not user research. The following results include direct checks against [the deployed site](https://sugavanesh12.github.io/ripple/) with installed headless Chromium and Playwright from the repository root (`node --input-type=commonjs -`, final checks exited 0). No publication, new PR or submission was triggered.
+
+- All 13 homepage links resolved in the desktop review. The four story buttons matched their screen and captured totals after the view updated. The planted example showed two intended screens and two possible side effects. The public benchmark counts agree with the frozen run.
+- All ten reports in the public index and the replay, archived sample and shared-state examples opened. All 39 available screen panels opened and closed, and 78 card images decoded. The initial probe read some panels before Angular updated. The repeated sweep waited for each panel to appear and disappear. PR #18 is absent from the index. Its missing report returned 404 and the UI showed Check incomplete.
+- The replay's four sliders, full images, pixel differences, API, console, accessibility, code paths and raw findings were checked. All 12 full-image and difference links returned PNGs. This example demonstrates visual changes. The capture suite separately exercises other signals.
+- Offline import rejected a folder missing report.json and preserved the existing verdict. The bundled shared-state folder then loaded locally with four checked routes, eight decoded crops, nine raw findings and no HTTP requests.
+- Keyboard, touch emulation and reduced motion worked on the main story and sample. Axe reported no automatic WCAG A/AA violations on the homepage, sample, expanded review or PRs #11, #16 and #17. It left 11 to 13 contrast nodes per tested view for manual review. Full WCAG conformance, screen readers, physical devices, Firefox, WebKit and a fresh verified-current PR remain unverified.
+
+### Issues found in the live review
+
+1. The [docs-only PR #17](https://sugavanesh12.github.io/ripple/?report=reports/pr-17/report.json) says All clear and refers to checked screens with zero affected and zero checked. Explain that no screens were affected and no checks ran. Cover both the comment and the report.
+2. Historical links such as [PR #16](https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json) lack a prominent PR number and saved-snapshot label. The developer view correctly withheld a current verdict for this stale base.
+3. All 92 file choices worked in the five multi-file reports. At 320 CSS pixels, PRs #10, #11, #12, #14 and #19 measured 323, 410, 387, 339 and 387 pixels wide respectively. PRs #11, #12 and #19 also overflowed at 375 pixels. A temporary browser-only test of `minmax(0, 1fr)` for the mobile impact map brought all five back to 320 pixels. The application files were unchanged.
+4. Returning from the full image closed the selected evidence panel in Chromium. The first narrow-screen navigation probe timed out on the hidden Benchmark shortcut (exit 1). At 320 pixels only the brand and Developer view were visible in the header. Scrolling to the benchmark worked, but the direct GitHub link is also hidden on mobile.
+5. The opening could identify the Angular PR workflow sooner. The verified benchmark link lands on a longer PR #16 section. The README still describes the deployed story in future tense. These are review suggestions, not completed fixes.
+
+## December 30 review fixes
+
+Branched from `main` at `c1b72e1` after checking it matched `origin/main`. The working tree retained the post-merge and hackathon review evidence above. The benchmark anchor targets the December 29 run. That new heading will only be available on GitHub after merge.
+
+- A completed zero-route trace now says **No affected screens** in the UI, the GitHub job summary and the comment. The UI explains that no screen checks ran. Missing coverage, failed traces and contradictory evidence remain incomplete. Historical PR links show the PR number and **Saved snapshot**. Only live discovery can display **verified at load**.
+- The homepage now explains the Angular PR workflow, keeps the project and benchmark navigation visible on mobile and links directly to the PR #16 report alongside its discussion. The README describes the deployed story in present tense.
+- The mobile impact map fits long file names. Back restores the expanded screen for hosted images when the report revisions match. For imported and checksum-verified reports, full images open separately so their object URLs stay valid.
+- Independent reviewers exercised the local production build with existing public PR data. They checked PRs #10, #11, #12, #14, #16, #17 and #19, the missing #18 report, keyboard and touch, reduced motion, and image return. The mobile header and impact maps fit 320, 375 and 390 CSS pixels. Manual contrast sampling found white ticket text as low as 4.07:1 over the illustration. Solid backing brought the text contrast to 12.79:1.
+
+Commands ran at the repository root using Node 24.16.0. The report suite used `RIPPLE_REPORT_PORT=4222`. The tracer tests run within `npm.cmd test`.
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm.cmd run test:report -- --project=desktop --grep 'zero affected\|long changed\|returning from\|direct PR report\|story navigation'` | 1 | Four new checks reproduced the original snapshot, zero-route, overflow and image return issues. The updated navigation already passed. |
+| `npm.cmd run lint` | 0 | Angular template and TypeScript checks, script syntax and Git whitespace checks passed. |
+| `npm.cmd test` | 0 | 55 Node and four Angular tests passed. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | All 27 tests passed. The publisher reviewer first reproduced two failing cases. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | Seven tests passed, including the zero-route job summary. |
+| `npm.cmd run test:report` | 0 | 70 desktop and mobile cases passed, including navigation, browser Back, verified image handling, zero-route errors and long file choices. |
+| `npm.cmd run test:flows` | 0 | Ten booking cases passed. |
+| `npm.cmd run build` | 0 | Booking and report production builds passed. |
+| `npm.cmd run test:catalog` | 0 | All four scenarios passed in `case-vOxSmK`. Setup took 36.51 seconds. Identical and intended took 105.39 and 115.30 seconds and were clear. Shared took 115.90 seconds and flagged the basket. Interrupted took 133.82 seconds and retained incomplete evidence as expected. |
+| `npm.cmd run test:capture` | 0 | Five tests passed, including the identical control (`run-aTAZGT`), planted shared fare change (`run-0yB4jf`), API, console, axe and delayed route attribution. |
+| `npm.cmd run benchmark` | 0 | `run-NlLDrH` took 660.76 seconds. All 19 case outcomes, baseline and expectations hash matched `run-Y4WKMx`. Caught 12 of 15 bugs, missed B11, incomplete B06 and B12. All four controls were safe with zero false alarms. B04 also changed the request and B13 changed the layout. |
+| `git diff --check` | 0 | No whitespace errors. Screenshots and build output stayed outside the tracked diff. |
+
+Read-only Playwright probes (`node --input-type=commonjs -`) loaded the local production build on loopback, using public PR files for historical views. The first desktop-to-mobile screenshot probe reused a disposed browser response and exited 1. Resetting the response cache between contexts fixed the probe. The final run exited 0 and verified the desktop and mobile verdicts, the impact map file picker, failed-trace messaging and label contrast. Independent probes waited for image decoding before closing Chromium. The PR #16 homepage link opened the retained report separately from its GitHub discussion.
+
+These checks used Chromium and viewport emulation. They do not establish full accessibility conformance, physical-device or screen-reader support. Verification of the new UI on Pages and of a real updated PR comment is **planned** after an authorized merge and deployment.

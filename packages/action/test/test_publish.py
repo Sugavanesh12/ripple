@@ -57,6 +57,30 @@ class PublisherTest(unittest.TestCase):
         publish(self.event, "https://example.test", self.repository, self.api,
                 lambda _, artifact: archive(self.summary) if artifact == 102 else self.fail("Wrong artifact"))
 
+    def test_no_affected_screens_explains_that_no_checks_ran(self):
+        self.summary.update(verdict="clear", routes=0, checked=0, possible=0)
+        self.publish()
+        body = self.writes[-1][2]
+        self.assertIn("No affected screens", body)
+        self.assertIn("No screen checks ran", body)
+        self.assertIn("Routes checked: **0/0**", body)
+        self.assertNotIn("No side effects found", body)
+
+    def test_incomplete_or_unchecked_screens_keep_incomplete_verdict(self):
+        for routes in (0, 4):
+            with self.subTest(routes=routes):
+                self.summary.update(verdict="incomplete", routes=routes, checked=0, possible=0)
+                self.publish()
+                body = self.writes[-1][2]
+                self.assertIn("Check incomplete", body)
+                self.assertNotIn("No affected screens", body)
+
+    def test_zero_routes_with_findings_is_invalid(self):
+        self.summary.update(verdict="clear", routes=0, checked=0, possible=0, intended=1)
+        with self.assertRaises(RuntimeError):
+            self.publish()
+        self.assertIn("Check incomplete", self.writes[-1][2])
+
     def test_creates_then_updates_only_the_bot_comment_with_both_links(self):
         self.comments = [{"id":8,"body":MARKER+"\nSomeone else's text","user":{"login":"other"}}]
         self.publish()

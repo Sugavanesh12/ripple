@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {visualEvidenceIds} from '../../contracts/src/report-summary.ts';
 import { test } from 'node:test';
-import { digest, pullRequest, summarize, comparisonRefs, feedback } from '../src/analyze.mjs';
+import { digest, pullRequest, summarize, comparisonRefs, feedback, headline } from '../src/analyze.mjs';
 
 const sample = () => JSON.parse(readFileSync('apps/report-ui/public/shared-state/report.json'));
 const partial = () => JSON.parse(readFileSync('apps/report-ui/public/sample/report.json'));
@@ -72,6 +72,22 @@ test('feedback lists coverage and suppresses arbitrary Markdown from route names
   assert.match(rendered,/not checked|error/);
   report.trace.routes = [];
   assert.match(feedback(report,new Map()),/observed during another journey/);
+});
+
+test('a zero-route summary distinguishes no checks from a failed or contradictory run', () => {
+  const report = sample();
+  report.trace.routes = [];
+  report.trace.unresolved = [];
   report.findings = [];
-  assert.match(feedback(report,new Map()),/No journeys ran/);
+  report.verdict = 'clear';
+  assert.equal(headline(summarize(report)), 'Check incomplete');
+  assert.match(feedback(report,new Map()), /could not be confirmed/);
+  for (const capture of Object.values(report.captures)) {
+    capture.coverage = [];
+    capture.checkpoints = [];
+  }
+  assert.equal(headline(summarize(report)), 'No affected screens');
+  assert.match(feedback(report,new Map()), /No journeys ran/);
+  report.verdict = 'incomplete';
+  assert.equal(headline(summarize(report)), 'Check incomplete');
 });

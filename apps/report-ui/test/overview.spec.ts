@@ -157,6 +157,8 @@ test('a direct PR report link opens evidence and resolves assets under the same 
     await route.fulfill({path: join('apps/report-ui/public/replay', path)});
   });
   await page.goto('/?report=reports/pr-7/report.json');
+  await expect(page.locator('.sample')).toHaveText('PR #7 · Saved snapshot');
+  await expect(page.getByText(/verified at load/)).toHaveCount(0);
   await expect(page.getByRole('heading', {name:'2 screens have possible side effects'})).toBeVisible();
   await expect(page.getByText('Planted-bug sample')).toHaveCount(0);
   const image = page.locator('.card img').first();
@@ -165,8 +167,89 @@ test('a direct PR report link opens evidence and resolves assets under the same 
   await page.locator('.summary').first().click();
   await expect(page.getByRole('slider')).toBeVisible();
   expect(discovery).toEqual([]);
+  await page.locator('input[type=file]').setInputFiles(resolve('apps/report-ui/public/shared-state'));
+  await expect(page.getByText(/Saved snapshot/)).toHaveCount(0);
 });
 
+
+test('zero affected screens never suggests any screens passed', async ({page}) => {
+  const report: ReportV1 = JSON.parse(fixtureReport.toString());
+  report.trace.routes = [];
+  report.trace.mode = 'affected';
+  report.trace.unresolved = [];
+  report.trace.changedFiles = [{status:'M', path:'README.md', oldPath:null}];
+  for (const side of Object.values(report.captures)) {
+    side.coverage = [];
+    side.checkpoints = [];
+  }
+  report.findings = [];
+  report.verdict = 'clear';
+  await page.route('**/reports/pr-17/report.json', route => route.fulfill({json:report}));
+  await page.goto('/?report=reports/pr-17/report.json');
+  await expect(page.locator('.hero h2')).toHaveText('No affected screens');
+  await expect(page.locator('.verdict')).toContainText('No screen checks ran');
+  await expect(page.locator('.hero')).not.toContainText('checked screens below');
+  await expect(page.locator('.legend')).toHaveCount(0);
+  await expect(page.locator('.coverage b')).toHaveText(['0','0','0','0']);
+  await expect(page.locator('.source')).toContainText('README.md');
+  report.diagnostics.push({message:'Trace failed', nextAction:'Check configuration'});
+  await page.reload();
+  await expect(page.locator('.hero h2')).toHaveText('Check incomplete');
+  await expect(page.locator('.verdict')).toContainText('Trace failed');
+  await expect(page.locator('.screens')).toContainText('Screen coverage could not be confirmed');
+  await expect(page.getByText('No affected screens', {exact:true})).toHaveCount(0);
+});
+
+test('long changed file choices fit the impact map and switch the diff', async ({page}) => {
+  const report: ReportV1 = JSON.parse(fixtureReport.toString());
+  const longPath = 'packages/report-ui/very-long-folder-name/another-folder/a-long-component-name.ts';
+  report.trace.changedFiles.push({path:longPath, oldPath:null, status:'M',
+    patch:{text:'+new label', truncated:false}});
+  await page.route('**/replay/report.json', route => route.fulfill({json:report}));
+  await page.goto('/?report=replay/report.json');
+  const picker = page.getByRole('combobox', {name:'Changed file'});
+  await picker.selectOption({label:longPath});
+  await expect(page.locator('.patch')).toContainText('+new label');
+  for (const width of [375, 320]) {
+    await page.setViewportSize({width,height:740});
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await picker.selectOption({index:0});
+  await expect(page.locator('.source')).toContainText('booking-state.ts');
+});
+
+test('returning from a full image restores the selected screen', async ({page}) => {
+  await page.goto('/?report=replay/report.json');
+  const review = page.locator('.summary').last();
+  await review.click();
+  await page.getByRole('link',{name:'Full before image'}).click();
+  await expect(page).toHaveURL(/\.png$/);
+  await page.goBack();
+  await expect(review).toHaveAttribute('aria-expanded','true');
+  await expect(page.locator('.evidence')).toContainText('Total due');
+  await review.click();
+  await page.reload();
+  await expect(review).toHaveAttribute('aria-expanded','false');
+});
+
+test('story navigation and project evidence are reachable on narrow screens', async ({page}) => {
+  await page.setViewportSize({width:320,height:710});
+  await page.goto('/');
+  await expect(page.locator('.hero')).toContainText('Angular screens before and after a pull request');
+  // Use a solid surface so the text contrast stays independent of the illustration.
+  await expect(page.locator('.rail')).toHaveCSS('background-color', /^rgb\(/);
+  for (const name of ['GitHub','Benchmark','The story','Developer view']) {
+    await expect(page.getByRole('link',{name,exact:true})).toBeVisible();
+  }
+  await expect(page.getByRole('link',{name:'GitHub',exact:true})).toHaveAttribute('href','https://github.com/Sugavanesh12/ripple');
+  await page.getByRole('link',{name:'Benchmark',exact:true}).click();
+  await expect(page).toHaveURL(/#benchmark$/);
+  await expect(page.locator('#benchmark')).toBeInViewport();
+  await expect(page.getByRole('link',{name:'Verified benchmark run'})).toHaveAttribute('href',/EVIDENCE\.md#december-29-frozen-benchmark$/);
+  await expect(page.getByRole('link',{name:'Open PR #16 report'})).toHaveAttribute('href','https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json');
+  await expect(page.getByRole('link',{name:'PR #16 discussion'})).toHaveAttribute('href','https://github.com/Sugavanesh12/ripple/pull/16');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
 
 const githubRepo = {full_name:'Sugavanesh12/ripple'};
 const sum = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
@@ -320,6 +403,17 @@ test('Developer view opens evidence for the newest qualifying PR and identifies 
   const checksums = readdirSync('apps/report-ui/public/replay/assets')
     .map(name => sum(readFileSync(join('apps/report-ui/public/replay/assets', name))));
   expect(checksums).toContain(sum(Buffer.from(actual)));
+  await page.locator('.summary').last().click();
+  const full = page.getByRole('link',{name:'Full before image'});
+  await expect(full).toHaveAttribute('href', /^blob:/);
+  await expect(full).toHaveAttribute('target','_blank');
+  await expect(full).toHaveAttribute('rel','noopener');
+  const popup = page.waitForEvent('popup');
+  await full.click();
+  const imagePage = await popup;
+  await expect(imagePage.locator('img')).toBeVisible();
+  await imagePage.close();
+  await expect(page.locator('.evidence')).toBeVisible();
   await expect(page.getByRole('link',{name:'Open the sample report'})).toHaveAttribute('href','?report=replay/report.json');
 });
 

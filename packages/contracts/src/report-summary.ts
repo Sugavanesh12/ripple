@@ -146,6 +146,8 @@ export function reportSummary(report: ReportV1, imageIds: ReadonlyMap<string, nu
   const screens = new Set(unexpected.map(f => f.route)).size;
   const incomplete = report.verdict === 'incomplete' || checked !== affected || report.diagnostics.length > 0
     || Object.values(report.captures).some(c => c.status === 'incomplete' || c.errors.length > 0)
+    || (affected === 0 && (changes.length > 0 || report.trace.unresolved.length > 0
+      || Object.values(report.captures).some(c => c.coverage.length > 0 || c.checkpoints.length > 0)))
     || (report.verdict === 'review' && !unexpected.length);
   return {routes, checked, affected, unchecked, errors, unexpected, intended, screens, incomplete};
 }

@@ -21,6 +21,12 @@ class Overview {
   readonly sourceIndex = signal(0);
   openScreen(url: string, focus = false) {
     this.opened.set(this.opened() === url && !focus ? '' : url);
+    const data = this.data();
+    if (data && !data.source.rawUrl.startsWith('blob:')) {
+      // Back from a hosted screenshot can reload the app. Keep only the selection on this history entry.
+      const {base, head} = data.report.trace;
+      history.replaceState({...history.state, ripple: {base, head, screen: this.opened()}}, '');
+    }
     if (focus) document.getElementById('screen-' + url)?.focus();
   }
   readonly isPossible = (card: ReturnType<typeof screenCards>[number]) => card.possible;
@@ -39,6 +45,7 @@ class Overview {
   ] as const;
   filename(path: string) { return path.split('#')[0].split('/').pop(); }
   readonly sample = signal(false);
+  readonly snapshotPr = signal<string | null>(null);
   readonly currentPr = signal<number | null>(null);
   readonly empty = signal<EvidenceStatus | null>(null);
   readonly busy = signal(true);
@@ -59,7 +66,8 @@ class Overview {
         const url = new URL(path, document.baseURI);
         const sample = ['replay/report.json', 'sample/report.json', 'shared-state/report.json']
           .some(file => url.pathname === new URL(file, document.baseURI).pathname);
-        return {source: await hostedReport(url), sample};
+        const snapshot = url.pathname.match(/\/reports\/pr-([1-9]\d*)\/report\.json$/)?.[1];
+        return {source: await hostedReport(url), sample, snapshot};
       });
     }
   }
@@ -70,7 +78,7 @@ class Overview {
     if (files.length) void this.open(async () => ({source: await folderReport(files)}));
   }
 
-  private async open(load: () => Promise<{source: ReportSource; pr?: number; sample?: boolean; ids?: Map<string, number>} | undefined>) {
+  private async open(load: () => Promise<{source: ReportSource; pr?: number; snapshot?: string; sample?: boolean; ids?: Map<string, number>} | undefined>) {
     this.busy.set(true);
     this.error.set('');
     let pending: ReportSource | undefined;
@@ -81,10 +89,14 @@ class Overview {
       const report = source.report;
       const view = overview(report, selected.ids ?? await visualEvidenceIds(report, source.read));
       this.data()?.source.close();
-      this.opened.set('');
+      const saved = history.state?.ripple;
+      const restore = !source.rawUrl.startsWith('blob:') && saved?.head === report.trace.head
+        && saved.base === report.trace.base && view.routes.some(route => route.url === saved.screen);
+      this.opened.set(restore ? saved.screen : '');
       this.sourceIndex.set(0);
       this.data.set({report, view, source, cards:screenCards(report, view)});
       this.sample.set(selected.sample ?? false);
+      this.snapshotPr.set(selected.snapshot ?? null);
       this.currentPr.set(selected.pr ?? null);
       this.empty.set(null);
       pending = undefined;

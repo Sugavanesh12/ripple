@@ -38,6 +38,33 @@ test('complete comparison renders review, plural findings or clear according to 
   assert.equal(overview(r).headline, '2 intended differences · Check incomplete');
 });
 
+test('zero routes with contradictory findings cannot be treated as unaffected', () => {
+  const report = completed();
+  report.trace.routes = [];
+  report.trace.unresolved = [];
+  for (const side of Object.values(report.captures)) {
+    side.coverage = [];
+    side.checkpoints = [];
+  }
+  report.verdict = 'clear';
+  report.findings[0].classification = 'intended';
+  assert.equal(overview(report).incomplete, true);
+});
+
+test('zero routes with leftover capture evidence is incomplete', () => {
+  const report = completed();
+  report.trace.routes = [];
+  report.trace.unresolved = [];
+  report.findings = [];
+  report.verdict = 'clear';
+  for (const side of Object.values(report.captures)) side.coverage = [];
+  assert.equal(overview(report).incomplete, true);
+  for (const side of Object.values(report.captures)) side.checkpoints = [];
+  assert.equal(overview(report).incomplete, false);
+  report.captures.head.coverage.push({route:'/booking/step-4', required:[], status:'error'});
+  assert.equal(overview(report).incomplete, true);
+});
+
 test('missing flow and missing required checkpoint each override a clear verdict', () => {
   const r = completed();
   r.findings = [];

@@ -63,8 +63,13 @@ async function verifyArtifact(reportPath) {
   if (bytes > 64 * 1024 * 1024) throw new Error('Report exceeds the artifact size limit');
 }
 
+export function headline({verdict, routes}) {
+  if (verdict === 'clear') return routes === 0 ? 'No affected screens' : 'No side effects found';
+  return verdict === 'review' ? 'Review possible side effects' : 'Check incomplete';
+}
+
 export function feedback(report, imageIds) {
-  const {routes, unexpected, intended} = reportSummary(report, imageIds);
+  const {routes, unexpected, intended, incomplete} = reportSummary(report, imageIds);
   const selected = new Set(routes.map(route => route.url));
   for (const {route} of [...unexpected, ...intended]) {
     if (!selected.has(route)) {
@@ -80,7 +85,8 @@ export function feedback(report, imageIds) {
     lines.push('| ' + label + ' | ' + status + ' | ' + outside + ' | ' + inside + ' |');
   }
   if (routes.length > 100) lines.push('', (routes.length - 100) + ' additional routes in the artifact.');
-  return routes.length ? lines.join('\n') : 'No affected routes selected. No journeys ran.';
+  if (routes.length) return lines.join('\n');
+  return incomplete ? 'Route coverage could not be confirmed.' : 'No affected routes selected. No journeys ran.';
 }
 
 export function comparisonRefs(pr, git) {
@@ -106,9 +112,8 @@ async function main() {
   await writeFile(join(out, 'summary', 'summary.json'), JSON.stringify({
     version:1, pr:pr.number, head:pr.head.sha, base:pr.base.sha, bodyDigest:digest(pr.body), ...counts
   }));
-  const headline = {clear:'No side effects found', review:'Review possible side effects', incomplete:'Check incomplete'};
   await appendFile(process.env.GITHUB_STEP_SUMMARY,
-    '## Ripple · ' + headline[counts.verdict] + '\n\nRoutes checked: ' + counts.checked + '/' + counts.routes +
+    '## Ripple · ' + headline(counts) + '\n\nRoutes checked: ' + counts.checked + '/' + counts.routes +
     '\n\nPossible side effects: ' + counts.possible + ' / On intended route: ' + counts.intended +
     '\n\nCompared merge base ' + base + ' with PR head ' + head +
     '\n\n' + feedback(result.report, imageIds) + '\n\nDownload the report artifact for screenshots and details.\n');

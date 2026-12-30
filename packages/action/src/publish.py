@@ -45,6 +45,7 @@ def decode_summary(archive):
             or not isinstance(data["verdict"], str) or data["verdict"] not in VERDICTS
             or not all(integer(data[key], 0, 100000) for key in ("routes", "checked", "possible", "intended"))
             or data["checked"] > data["routes"]
+            or (data["routes"] == 0 and (data["possible"] or data["intended"]))
             or (data["verdict"] != "incomplete" and data["checked"] != data["routes"])
             or (data["verdict"] == "clear" and data["possible"])
             or (data["verdict"] == "review" and not data["possible"])):
@@ -93,9 +94,14 @@ def render(summary, repository, run_id, artifact_id, hosted_pr=None, *, attempt=
     # The rendered text comes only from fixed labels and validated integers.
     # No artifact strings are passed to Markdown or HTML.
     root = f"https://github.com/{repository}/actions/runs/{run_id}"
-    lines = [MARKER, f"### Ripple · {VERDICTS[summary['verdict'] if summary else 'incomplete']}", ""]
+    verdict = summary["verdict"] if summary else "incomplete"
+    no_screens = verdict == "clear" and summary["routes"] == 0
+    title = "No affected screens" if no_screens else VERDICTS[verdict]
+    lines = [MARKER, f"### Ripple · {title}", ""]
     if attempt is not None:
         lines += [f"Snapshot from run {run_id}, attempt {attempt}", ""]
+    if no_screens:
+        lines += ["No screen checks ran.", ""]
     if summary:
         lines += [
             f"Routes checked: **{summary['checked']}/{summary['routes']}**",
