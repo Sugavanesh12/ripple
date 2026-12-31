@@ -30,6 +30,11 @@ header {
 }
 header .wrap { min-height: 82px; }
 nav { gap: 36px; font-size: 15px; color: #c5cbe2; font-weight: 550; }
+:host:has(#explore:target) nav a[href="#explore"] {
+  color: var(--violet);
+  text-decoration: underline 2px;
+  text-underline-offset: 8px;
+}
 nav a:hover,footer a:hover,.link:hover { color: #d2baff; }
 .btn {
   font-size: 16px;
@@ -324,7 +329,8 @@ footer .row { gap: 16px; flex-wrap: wrap; }
 }
 
 @media (max-width:870px) {
-  nav { gap: 20px; }
+  nav { gap: 14px; font-size: 14px; }
+  nav .outline { padding: 9px 12px; font-size: 14px; }
   .hero .wrap {
     display: flex;
     flex-direction: column;
@@ -372,17 +378,17 @@ footer .row { gap: 16px; flex-wrap: wrap; }
 @media (max-width:740px) {
   header .wrap { position: relative; flex-wrap: wrap; padding: 12px 0 5px; gap: 4px; }
   header .brand { min-height: 46px; }
-  nav { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+  nav { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 0 6px; }
   nav a { min-height: 44px; }
   nav .outline { position: absolute; top: 12px; right: 0; }
 }
 
 @media (max-width:570px) {
-  nav { font-size: 14px; }
+  nav .git svg { width: 16px; }
   nav a { gap: 6px; }
   .brand { font-size: 22px; gap: 7px; }
   .brand svg { width: 30px; height: 30px; }
-  .outline { font-size: 13px; padding: 9px 12px; }
+  nav .outline { font-size: 13px; }
   .eyebrow { font-size: 10.5px; letter-spacing: 1.3px; }
   .hero .wrap { padding: 32px 0 69px; gap: 44px; }
   .paper { width: 92%; }
@@ -418,6 +424,8 @@ footer .row { gap: 16px; flex-wrap: wrap; }
 }
 
 @media (max-width:370px) {
+  nav { font-size: 13px; }
+  nav .git { gap: 4px; }
   .journey b { font-size: 1.17em; }
   .paper { font-size: 11px; }
   .action { gap: 12px; }
