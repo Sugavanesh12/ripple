@@ -1,7 +1,9 @@
 import {Component, signal} from '@angular/core';
+import {Explore} from './explore';
 import {bookingStory} from './story-data';
 
 @Component({
+  imports: [Explore],
   selector: 'ripple-overview',
   templateUrl: './story.html',
   styleUrl: './story.css'

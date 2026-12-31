@@ -4,6 +4,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 | Homepage | [Explore Ripple](#december-31-explore-ripple) | gpt-6.3-astra | high | Integrate the approved design, coordinate parallel implementation and verify the examples against the saved evidence | 186 tests and four catalog scenarios passed on the final checks. Lint and both builds passed. Hosted verification is planned. | This commit on `codex/explore-ripple` | The developer asked to make the full feature set discoverable. Review separated the API run from the visual story. An axe failure led to using visible button text for accessible names. |
 | 2026-12-30 | Post-merge verification | [Verify PR #20 on main and Pages](#december-30-pr-20-on-main-and-pages) | Unavailable | Unavailable | Check the public demo a judge can open and verify the review fixes against real reports | All 14 report views loaded. The 194 files in 11 published PR snapshots matched the index. Three independent reviewers checked the live site. | `1dbaf4f` | The old submission draft described the homepage as PR discovery. A separate local draft now leads with the interactive story. Existing PR comments retain their original wording. |
 | 2026-12-30 | Review fixes | [Resolve the final demo review](#december-30-review-fixes) | Unavailable | Unavailable | Make coverage, saved evidence and the Angular PR workflow clear to a first-time reviewer | Verified the local production build against published PR data and checked mobile, keyboard and image navigation. | `codex/final-review-polish` | The user requested all review fixes before committing. Independent checks prompted a contrast fix, consistent job summaries and explicit handling of failed traces with no routes. |
 | 2026-12-30 | Hackathon review | [Complete the catalog retry](#december-30-catalog-integration-follow-up) and [review the live demo](#december-30-live-hackathon-review) | Unavailable | Unavailable | Check what a judge can verify without setup | The unchanged catalog retry passed four scenarios. Five independent reviewers assessed the site. All 13 report views opened. | `c1b72e1` | Kept the original failed install evidence. Flagged zero-coverage wording, historical snapshot context and mobile overflow for follow-up. |
@@ -776,3 +777,38 @@ B11 was missed because replay never clicked Book another trip. B06 timed out wai
 ### Submission readiness
 
 No blocking issue was found for the public demo. Use the homepage as the primary link and PR #16 as a saved, intended-only example. The separate local submission draft and fresh screenshots are in the ignored release folder. The older draft is preserved. Event-specific form fields, eligibility and submission acceptance have not been verified. No entry was submitted.
+
+## December 31 Explore Ripple
+
+The developer approved the interactive mockup and requested parallel implementation. Three agents worked on responsive styling, evidence extraction and Playwright coverage. A separate reviewer checked the integrated changes. The branch started at `3848578` on `main`. Model and effort refer to the two main implementation turns. No dependencies were added.
+
+Explore sits between the booking story and the benchmark. The API example reads the saved `POST /api/confirm` body from the Review checkpoint on both revisions. Only Travellers was intended in that run. The visual example reuses the original Review crops from the separate replay that listed Travellers and Extras. Both show £120 changing to £130. The console and accessibility panels are curated benchmark excerpts with links to their frozen patches and results. The empty button is displayed as text.
+
+The intended-only link opens the [saved PR #16 report](https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json). Its changed line and observations showed “Total due” becoming “Total due today” at £120. The [bot comment](https://github.com/Sugavanesh12/ripple/pull/16#issuecomment-7943292028) showed one checked route, two intended changes and zero possible side effects. The snapshot can age out of the 20-report archive. The incomplete example opens the archived step 4 timeout. Developer view and direct report URLs keep their existing entry points.
+
+### Local verification
+
+Commands ran from the project root on `codex/explore-ripple`. Logs and screenshots are under ignored `test-results/explore-review/`. The first browser run and the corrected run are recorded separately. Independent checks continued after failures.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd run lint` | 0 | Passed before and after the accessibility correction. |
+| `npm.cmd test` | 0 | 55 Node tests and 4 Angular tests passed. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | 27 Action tests passed. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | 7 analysis tests passed. |
+| `$env:RIPPLE_REPORT_PORT='4222'; npm.cmd run test:report` | 1, then 0 | First run had 77 passes and one desktop axe failure. All 78 passed on retry, including eight new Explore cases across two viewports. |
+| `npm.cmd run test:flows` | 0 | 10 booking flows passed. |
+| `npm.cmd run test:capture` | 0 | Five capture integration tests passed. |
+| `npm.cmd run test:catalog` | 1 | The first identical-build check reported incomplete coverage. The isolated head install failed during `npm ci`. Its diagnostic preserved a deprecation warning but no conclusive underlying cause. Original evidence retained in `case-hL16sQ`. |
+| `npm.cmd run test:catalog` | Interrupted | Retry `case-m7CmSb` saved the expected identical and intended results. The command session ended before the remaining results were recorded. |
+| `npm.cmd run test:catalog` | 0 | Unchanged run `case-ewz1Ym` completed all four scenarios. Identical builds were clear (127.03 s), the intended edit was clear (96.30 s), the shared price flagged the basket (83.26 s), and the interrupted flow kept the basket evidence and reported incomplete (95.09 s). |
+| `npm.cmd run build` | 0 | Booking and report UI production builds passed. |
+| `npm.cmd run benchmark` | 0 | Run `run-PP7UWo` finished all 19 cases in 933.75 seconds as measured in its results file. |
+
+The initial desktop selectors had an explicit accessible name that omitted the visible description. Removing the override lets each button use its rendered text. A regression assertion checks the accessible name against the visible text. The original story and Explore now have independent selection groups. The story test still requires exactly one pressed screen in its group.
+
+A local Playwright check loaded the production assets at the `/ripple/` path. Switching all four examples at 320, 375, 390, 741, 800, 925, 926, 1024, 1280 and 1440 pixels produced no horizontal overflow or panel height changes at each width. Axe reported no violations in the four panels at 390 and 1440 pixels. Automated scans cover only part of accessibility. The API report showed one screen with a possible side effect. The visual report showed two. The archived report showed a possible side effect alongside its incomplete check.
+
+All 19 outcomes matched the December 30 run with the same frozen expectations and baseline. Ripple caught 12 of 15 planted bugs, missed B11 because the flow never clicked Book another trip, and left B06 and B12 incomplete after the request and traveller locator timed out. B04 also showed an extra request and B13 an extra visual change. All four safe controls stayed clear. The B10 Extras checkpoint logged “Bike reservation validation failed” once after the change. The B13 Review total checkpoint gained one `button-name` violation. Both were absent at baseline. Results apply to the booking demo only.
+
+Independent review found no blocking issues in the integrated changes or the desktop and mobile screenshots. The new section has only been checked locally. The developer approved these ten files for a branch push and draft PR only. A first-parent comparison is planned after the commit. Hosted verification awaits a release.

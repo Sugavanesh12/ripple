@@ -360,7 +360,7 @@ test('homepage explains the captured regression without PR discovery', async ({p
     await expect(button).toContainText(finding.classification === 'intended' ? 'Intended screen' : 'Possible side effect');
     await button.press('Enter');
     await expect(button).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', {pressed: true})).toHaveCount(1);
+    await expect(page.locator('#story').getByRole('button', {pressed: true})).toHaveCount(1);
     await expect(detail).toContainText(finding.detail);
     const pair = detail.locator('img');
     await expect(pair).toHaveCount(2);
