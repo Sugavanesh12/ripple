@@ -4,6 +4,7 @@ Record observed results and feedback as work progresses. Use **planned** for che
 
 | Date | Stage | Task | Model | Reasoning effort | Why | Result | Commit | What I corrected |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 | Post-merge verification | [Check Explore on main and Pages](#december-31-pr-22-on-main-and-pages) | gpt-6.3-astra | high | Check the release, coordinate three independent live reviews and compare public evidence with saved runs | All seven Explore examples worked from the homepage. All 214 indexed files matched their checksums. See the navigation caveat below. | `88ad1be` | Use the bare homepage for judges. Direct fragment navigation and a referral query did not reliably scroll to Explore. |
 | 2026-12-31 | Homepage | [Explore Ripple](#december-31-explore-ripple) | gpt-6.3-astra | high | Integrate the approved design, coordinate parallel implementation and verify the examples against the saved evidence | 186 tests and four catalog scenarios passed on the final checks. Lint and both builds passed. Hosted verification is planned. | This commit on `codex/explore-ripple` | The developer asked to make the full feature set discoverable. Review separated the API run from the visual story. An axe failure led to using visible button text for accessible names. |
 | 2026-12-30 | Post-merge verification | [Verify PR #20 on main and Pages](#december-30-pr-20-on-main-and-pages) | Unavailable | Unavailable | Check the public demo a judge can open and verify the review fixes against real reports | All 14 report views loaded. The 194 files in 11 published PR snapshots matched the index. Three independent reviewers checked the live site. | `1dbaf4f` | The old submission draft described the homepage as PR discovery. A separate local draft now leads with the interactive story. Existing PR comments retain their original wording. |
 | 2026-12-30 | Review fixes | [Resolve the final demo review](#december-30-review-fixes) | Unavailable | Unavailable | Make coverage, saved evidence and the Angular PR workflow clear to a first-time reviewer | Verified the local production build against published PR data and checked mobile, keyboard and image navigation. | `codex/final-review-polish` | The user requested all review fixes before committing. Independent checks prompted a contrast fix, consistent job summaries and explicit handling of failed traces with no routes. |
@@ -812,3 +813,52 @@ A local Playwright check loaded the production assets at the `/ripple/` path. Sw
 All 19 outcomes matched the December 30 run with the same frozen expectations and baseline. Ripple caught 12 of 15 planted bugs, missed B11 because the flow never clicked Book another trip, and left B06 and B12 incomplete after the request and traveller locator timed out. B04 also showed an extra request and B13 an extra visual change. All four safe controls stayed clear. The B10 Extras checkpoint logged “Bike reservation validation failed” once after the change. The B13 Review total checkpoint gained one `button-name` violation. Both were absent at baseline. Results apply to the booking demo only.
 
 Independent review found no blocking issues in the integrated changes or the desktop and mobile screenshots. The new section has only been checked locally. The developer approved these ten files for a branch push and draft PR only. A first-parent comparison is planned after the commit. Hosted verification awaits a release.
+
+## December 31 PR 22 on main and Pages
+
+[PR #22](https://github.com/Sugavanesh12/ripple/pull/22) merged at 10:43:36 UTC. A fast-forward pull moved the linked checkout from `3848578` to `88ad1be`. Its second parent is `a195676`, and the merge tree matches the reviewed tree. The repository was public. The [Pages build and deployment](https://github.com/Sugavanesh12/ripple/actions/runs/52950232778) succeeded.
+
+### Hosted review
+
+Three independent reviewers used fresh Chromium sessions on the [live homepage](https://sugavanesh12.github.io/ripple/). The examples refer to separate booking runs. The deployed JSON for the three bundled examples matched the Git blobs at `88ad1be`. The SHA-256 hashes of all three JavaScript files loaded by the live homepage matched the fresh local production build.
+
+| Example | Public result |
+| --- | --- |
+| API request | [Shared-state replay](https://sugavanesh12.github.io/ripple/?report=shared-state/report.json) showed the Review confirmation request increasing from £120 to £130 for one traveller without a bike. Travellers was the only intended screen. |
+| Console error | Selecting a bike logged “Bike reservation validation failed”. The link opened the [B10 patch](https://github.com/Sugavanesh12/ripple/blob/main/benchmark/patches/B10.patch). |
+| Accessibility | The unnamed button appeared as literal code beside the axe rule `button-name`. The [B13 patch](https://github.com/Sugavanesh12/ripple/blob/main/benchmark/patches/B13.patch) and [historical results](https://github.com/Sugavanesh12/ripple/blob/main/benchmark/RESULTS.md#after-fix) opened. B10 and B13 are curated benchmark excerpts. |
+| Visual change | Both Review crops matched the [visual replay](https://sugavanesh12.github.io/ripple/?report=replay/report.json). The report flagged two screens outside the intended Travellers and Extras routes. |
+| Intended change | [PR #16](https://sugavanesh12.github.io/ripple/?report=reports/pr-16/report.json) showed the “Total due” to “Total due today” edit, one checked screen, two intended changes and no side effects. |
+| Incomplete check | The [archived sample](https://sugavanesh12.github.io/ripple/?report=sample/report.json) showed a possible side effect and an incomplete check. The timeout expected £120 and saw £130. |
+| GitHub automation | The [PR #16 comment](https://github.com/Sugavanesh12/ripple/pull/16#issuecomment-7943292028) opened at the correct anchor and agreed with the report. |
+
+Desktop review opened 10 route cards across four reports, decoded 42 image elements and moved 11 sliders by keyboard. Chromium emulation at 320, 375 and 390 CSS pixels covered navigation, four story screens, keyboard selection, focus, stable panel heights and overflow. Axe found no violations in 12 Explore scans and three homepage scans. Some contrast checks needed manual review. Follow-up sampling found no Explore contrast blocker. Physical devices, screen readers and full WCAG conformance remain unverified.
+
+All 214 files across 13 saved PR reports matched the published hashes on the first attempt. The [PR #22 snapshot](https://sugavanesh12.github.io/ripple/?report=reports/pr-22/report.json) compared `3848578` to `a195676`, checked all four booking routes and reported zero findings. No Ripple comment was visible on PR #22. The [publisher](https://github.com/Sugavanesh12/ripple/actions/runs/52950135003/job/163937922701) started its script at 10:43:59 UTC, after merge. This is consistent with its open-PR guard.
+
+### Submission guidance
+
+Use the bare homepage and select **Explore**. On fresh loads at 390 and 1440 pixels, `#explore` alone left the section below the fold. Starting at `?from=judge` also left the first Explore click at the top. Selecting Explore from the bare homepage worked at both widths. Developer view withheld stale PR #16 evidence as expected. No current verified PR success was observed. Saved PR links are subject to the 20-report retention limit.
+
+### Verification on the merged revision
+
+Commands ran from the repository root at `88ad1be`. The ignored folder `test-results/release/pr22-live/` holds local logs and screenshots of the public deployment.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd run lint` | 0 | Angular, syntax and diff checks passed. |
+| `npm.cmd test` | 0 | 55 Node and 4 Angular tests passed. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | 27 Action tests passed. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | 7 analysis tests passed. |
+| `$env:RIPPLE_REPORT_PORT='4222'; npm.cmd run test:report` | 0 | 78 desktop and mobile cases passed. |
+| `npm.cmd run test:flows` | 0 | 10 booking flows passed. |
+| `npm.cmd run test:capture` | 0 | 5 capture checks passed. |
+| `npm.cmd run test:catalog` | 0 | Four independent catalog scenarios passed in `case-Sbzsfk`. Identical builds (101.82 s) and the intended edit (79.98 s) were clear. A shared price edit flagged the basket (83.74 s). An interrupted flow retained partial basket evidence (93.41 s). |
+| `npm.cmd run build` | 0 | Both booking and report UI production builds passed. |
+| `npm.cmd run benchmark` | 0 | `run-ydNPiH` finished 19 cases in 589.27 seconds. All outcomes, the frozen baseline and the expectations digest matched `run-PP7UWo`. |
+| `npm.cmd run ripple -- --base 38485786e098ee3bd9aff63a725a7a07b325aaa4 --head 88ad1bede2e344eaa8ef10e5c1624556e239531a` | 0 | First-parent run `run-0WXaIf` checked all four booking routes on both revisions. No intent was supplied. No findings or diagnostics. |
+| `git diff --check` | 0 | Only this evidence log changed in tracked files. |
+
+All 186 tests passed, plus four catalog scenarios. The booking benchmark caught 12 of 15 bugs. B11 needed a click outside the flow. B06 and B12 remained incomplete after the request and traveller locator timed out. B04 also triggered a request difference, and B13 also triggered a visual difference. No false alarms occurred in the four safe controls. These measurements apply to this demo only.
+
+The bare homepage is ready for the hackathon review with the navigation caveat above. A separate local PDF adds the PR #22 verification to the original redacted evidence pack. It preserves the earlier chat archive and usage totals, and summarizes the later work. No submission or upload was made.
