@@ -13,7 +13,7 @@ import { bikeFee } from './fixtures';
     <dl class="price-list">
       <dt>{{ state.travellers() }} × £{{ state.trip().fare }} rail fare</dt><dd>£{{ state.fares() }}</dd>
       <dt>Bike space</dt><dd>£{{ state.hasBike() ? fee : 0 }}</dd>
-      <dt>Total due</dt><dd data-testid="total">£{{ state.total() }}</dd>
+      <dt>Total due today</dt><dd data-testid="total">£{{ state.total() }}</dd>
     </dl>
     <div role="status">@if (reference()) { Booking confirmed · {{ reference() }} }</div>
     @if (error()) { <p role="alert">Confirmation failed. Please try again.</p> }
