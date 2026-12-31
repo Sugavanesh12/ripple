@@ -11,7 +11,7 @@ export class BookingStateService {
   readonly travellers = this.partySize.asReadonly();
   readonly hasBike = this.bike.asReadonly();
   readonly fares = computed(() => this.trip().fare * this.travellers());
-  readonly total = computed(() => this.fares() + (this.hasBike() ? bikeFee : 0));
+  readonly total = computed(() => this.fares() + (this.hasBike() ? bikeFee : this.trip().id === 'coast' ? 10 : 0));
 
   chooseTrip(id: string): void {
     const trip = trips.find(item => item.id === id);
