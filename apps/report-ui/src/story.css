@@ -118,6 +118,16 @@ h1 em {
 }
 .copy p + p { margin-top: 12px; color: #f7f8ff; }
 .action { margin-top: 33px; flex-wrap: wrap; gap: 27px; }
+.demo-pr {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.demo-pr a { min-height: 32px; font-size: 15px; }
 .art { display: grid; place-items: center; position: relative; min-height: 350px; }
 .orbits {
   mask-image: radial-gradient(circle,black 50%,transparent 72%);
