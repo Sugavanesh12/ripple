@@ -30,7 +30,7 @@ header {
 }
 header .wrap { min-height: 82px; }
 nav { gap: 36px; font-size: 15px; color: #c5cbe2; font-weight: 550; }
-:host:has(#explore:target) nav a[href="#explore"] {
+nav a[aria-current="location"] {
   color: var(--violet);
   text-decoration: underline 2px;
   text-underline-offset: 8px;

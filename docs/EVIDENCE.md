@@ -926,3 +926,25 @@ All 188 tests and all four separate catalog scenarios passed. In the frozen book
 ### Submission readiness
 
 Use the bare homepage as the live project URL. The older PR #16 label-change walkthrough is a different example. The 113-page PDF (2,755,588 bytes) adds the PR #23 and PR #24 checks while preserving the earlier pages and links. As requested, the top of page 1 shows the clickable [public evidence log](https://github.com/Sugavanesh12/ripple/blob/main/docs/EVIDENCE.md). The visible address and embedded destination matched. The PDF stays outside the repository. Its original chat and usage totals still cover the earlier archive. The public reviewer journey passed. The submission form required sign-in, so acceptance of new entries was not verified. No form was filled, no file was uploaded and no entry was submitted.
+
+## 1 January 2027 | Explore navigation on the homepage
+
+The user requested direct links and first-click navigation from a tagged URL on desktop and mobile. Work started on `codex/fix-explore-navigation` from `main` at `73a3559`. Model and reasoning effort are Unavailable.
+
+A direct visit to `#explore` could reach the page before Angular rendered the section. The bare fragment link also resolved against the document base, dropping `?from=judge` and loading a new document. The homepage now scrolls and focuses the section after the first render for that fragment. The Explore link keeps the current path and query. A local production check showed that the browser did not always set `:target` on a direct visit. The active underline now follows `aria-current="location"`, which updates with the fragment.
+
+Commands ran at the repository root with `RIPPLE_REPORT_PORT=4228` for Playwright. Logs and local screenshots are ignored under `test-results/release/explore-nav/`.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd run test:report -- --grep "Explore navigation"` | 1 before, 0 after | All four new cases reproduced an offscreen heading before the change and passed after the scroll and link correction. |
+| `npm.cmd run lint` | 0 | Angular, syntax and whitespace checks passed. |
+| `npm.cmd test` | 0 | 55 Node and 4 Angular tests passed. |
+| `npm.cmd run test:report` | 0 | 84 Chromium cases passed across desktop (1440 × 1000) and mobile (375 × 812), including direct links, first click, keyboard focus, active state, Back and Forward. |
+| `npm.cmd run build` | 0 | Booking and report UI production builds succeeded. |
+| `node node_modules/@angular/cli/bin/ng.js build report-ui --base-href /ripple/ --output-path test-results/release/explore-nav/pages/ripple` | 0 | Built the report UI with the Pages base path for local testing. |
+| `git diff --check` | 0 | No whitespace errors. |
+
+A loopback-only Playwright check on the production build tested `/ripple/`, `/ripple/#explore`, `/ripple/?from=judge` and `/ripple/?from=judge#explore` at 1440 × 900 and 390 × 844. All eight checks reached the heading and showed the active underline without a second document request, horizontal overflow or page errors. Desktop used Enter and the emulated phone used touch. The query survived navigation. Pressing Tab after a direct visit reached the first evidence control.
+
+These checks cover local Chromium, including mobile emulation. Hosted verification is pending deployment. The navigation change does not touch detection rules. The frozen booking benchmark was not repeated for this task.
