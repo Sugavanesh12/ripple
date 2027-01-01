@@ -891,3 +891,38 @@ The signed-out Chromium walkthrough went from the local homepage to the real PR 
 | `git diff --check` | 0 | Four tracked edits only. Screenshots and logs are ignored. |
 
 After local review, the user approved these four files for a separate draft PR against main. The demo in PR #23 stays open and unmerged. No hackathon submission was made. No detection logic changed, so the frozen benchmark was not repeated for this link.
+
+## 1 January 2027 | PR #24 merge and live reviewer walkthrough
+
+The user requested a post-merge check and no submission. Model and reasoning effort are Unavailable. Verification used Node 24.16.0 and npm 12.0.2 at the Ripple worktree root. No booking code or test expectations changed during verification.
+
+### What a reviewer can open
+
+- [PR #24](https://github.com/Sugavanesh12/ripple/pull/24) merged at 07:55:57 UTC. `git switch main` and `git pull --ff-only origin main` exited 0 and advanced the local branch from `0be9d03` to [`cc0ce57`](https://github.com/Sugavanesh12/ripple/commit/cc0ce578deb2c98ce319f7e6b1a111103680e70f). Both the merge and PR head `10586bf` passed `git merge-base --is-ancestor` against HEAD. The merged tree matches that PR head. [Pages deployment 53109773267](https://github.com/Sugavanesh12/ripple/actions/runs/53109773267) succeeded.
+- In signed-out Chromium at 390 and 1440 pixels, the [live homepage](https://sugavanesh12.github.io/ripple/) showed **View real GitHub PR** in the initial viewport. Tab reached the link after **Full report**, which still points to the separate story sample. Click on mobile and Enter on desktop opened [PR #23](https://github.com/Sugavanesh12/ripple/pull/23). GitHub confirmed the one-line bug remained an open, unmerged draft.
+- On both screen sizes, **See full evidence** in the [bot comment](https://github.com/Sugavanesh12/ripple/pull/23#issuecomment-8252576844) opened the [saved report](https://sugavanesh12.github.io/ripple/?report=reports/pr-23/report.json). All four routes were checked. Two changes were intended on step 2. Four possible side effects spanned steps 3 (£240 to £250) and 4 (£120 to £130). The actual changed line, four decoded step 4 images, keyboard slider movement and both totals in `POST /api/confirm` were verified. Neither page overflowed horizontally.
+- All 34 files matched the deployed SHA-256 manifest for [run 52955275685](https://github.com/Sugavanesh12/ripple/actions/runs/52955275685), attempt 1. The snapshot compares `0be9d03` with `f6c3169`. After the merge, [Developer view](https://sugavanesh12.github.io/ripple/?view=developer) correctly withheld the current verdict and reported that the snapshot was behind main. The homepage link remains usable for the original demo under the 20-report retention policy. No new replay of PR #23 was requested.
+
+### Checks from merged main
+
+Local logs and signed-out screenshots are under the ignored directory `test-results/release/pr24-live/`. Angular worker concurrency was limited to two for capture, catalog, production builds and the benchmark.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `npm.cmd run lint` | 0 | Angular compilation, syntax and diff checks passed. |
+| `npm.cmd test` | 0 | 55 Node and 4 Angular tests passed. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | 27 Action tests passed. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | 7 analysis tests passed. |
+| `$env:RIPPLE_REPORT_PORT='4227'; npm.cmd run test:report` | 0 | 80 desktop and mobile cases passed. |
+| `npm.cmd run test:flows` | 0 | 10 booking flows passed. |
+| `npm.cmd run test:capture` | 0 | 5 checks passed, including zero differences for identical builds and a step 4 regression with step 2 intent. |
+| `npm.cmd run test:catalog` | 0 | Four scenarios passed in `case-tuSdgM`. Setup took 32.1 s. Identical (94.63 s) and intended-only (92.01 s) were clear. The shared price change (88.33 s) flagged the basket. The interrupted flow (98.57 s) preserved the subtotal and error checkpoints as incomplete. All four compiled. |
+| `npm.cmd run build` | 0 | Production builds for booking and report UI completed. |
+| `npm.cmd run benchmark` | 0 | `run-VCmaHl` completed all 19 cases in 559.85 seconds. The frozen baseline, expectation digest and every case outcome matched `run-ydNPiH`. |
+| `git diff --check` | 0 | Only the evidence log changed in tracked files. |
+
+All 188 tests and all four separate catalog scenarios passed. In the frozen booking benchmark, Ripple caught 12 of 15 planted bugs. B11 required a click outside the flow. B06 timed out waiting for the confirmation request and B12 timed out locating the traveller selector. Both were incomplete. All four safe controls stayed clear. B04 also recorded a step 4 request difference and B13 an extra visual difference. These measurements apply to the booking demo only.
+
+### Submission readiness
+
+Use the bare homepage as the live project URL. The older PR #16 label-change walkthrough is a different example. The 113-page PDF (2,755,588 bytes) adds the PR #23 and PR #24 checks while preserving the earlier pages and links. As requested, the top of page 1 shows the clickable [public evidence log](https://github.com/Sugavanesh12/ripple/blob/main/docs/EVIDENCE.md). The visible address and embedded destination matched. The PDF stays outside the repository. Its original chat and usage totals still cover the earlier archive. The public reviewer journey passed. The submission form required sign-in, so acceptance of new entries was not verified. No form was filled, no file was uploaded and no entry was submitted.
