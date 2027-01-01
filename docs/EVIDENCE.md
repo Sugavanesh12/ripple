@@ -948,3 +948,45 @@ Commands ran at the repository root with `RIPPLE_REPORT_PORT=4228` for Playwrigh
 A loopback-only Playwright check on the production build tested `/ripple/`, `/ripple/#explore`, `/ripple/?from=judge` and `/ripple/?from=judge#explore` at 1440 × 900 and 390 × 844. All eight checks reached the heading and showed the active underline without a second document request, horizontal overflow or page errors. Desktop used Enter and the emulated phone used touch. The query survived navigation. Pressing Tab after a direct visit reached the first evidence control.
 
 These checks cover local Chromium, including mobile emulation. Hosted verification is pending deployment. The navigation change does not touch detection rules. The frozen booking benchmark was not repeated for this task.
+
+## 1 January 2027 | PR #25 merge and live Explore verification
+
+The user requested verification on merged main and the published site, with the separate demo PR left open. Model and reasoning effort are Unavailable.
+
+### Merge and deployment
+
+[PR #25](https://github.com/Sugavanesh12/ripple/pull/25) merged at 08:53:59 UTC. From the clean Ripple worktree root, `git switch main` and `git pull --ff-only origin main` exited 0. Local main advanced from `73a3559` to [`b563a2b`](https://github.com/Sugavanesh12/ripple/commit/b563a2bd1dcd31ffc716dd8f83e01d7bba68ab67). Both the merge and the PR head `facf607` passed `git merge-base --is-ancestor` against HEAD. `git diff --exit-code facf607 HEAD` exited 0. [Pages run 53115786113](https://github.com/Sugavanesh12/ripple/actions/runs/53115786113) built and deployed this revision successfully.
+
+### Signed-out tests on GitHub Pages
+
+Fresh Chromium contexts checked the live site with desktop keyboard input at 1440 × 900 and mobile touch emulation at 390 × 844. The heading appeared 84 pixels from the top on desktop and 62 pixels from the top on mobile. Each case loaded one document, showed the active underline and `aria-current="location"`, and had no horizontal overflow or page errors.
+
+| Live entry | Desktop | Mobile | Observed behavior |
+| --- | --- | --- | --- |
+| [Direct Explore](https://sugavanesh12.github.io/ripple/#explore) | Passed | Passed | The heading was visible without clicking. Tab reached the API example. |
+| [Tagged homepage](https://sugavanesh12.github.io/ripple/?from=judge) | Passed | Passed | The first Enter or tap reached Explore and preserved `?from=judge#explore`. Back restored the top and cleared the active state. Forward returned to Explore. |
+| [Tagged direct link](https://sugavanesh12.github.io/ripple/?from=judge#explore) | Passed | Passed | Direct navigation kept both query and fragment. Tab reached the API example. |
+| [Bare homepage](https://sugavanesh12.github.io/ripple/) | Passed | Passed | Activating Explore once reached the same heading. |
+
+These eight checks complete the hosted verification pending in the preceding entry. Mobile coverage used Chromium emulation. [PR #23](https://github.com/Sugavanesh12/ripple/pull/23) remained open and unmerged at `f6c3169`. All 34 files in its [saved evidence](https://sugavanesh12.github.io/ripple/?report=reports/pr-23/report.json) matched the deployed SHA-256 manifest for run `52955275685`, attempt 1. That snapshot still compares `0be9d03` with `f6c3169`.
+
+### Local checks on merged main
+
+Commands ran at the repository root with Node 24.16.0, npm 12.0.2 and `NG_BUILD_MAX_WORKERS=2`. Logs, screenshots and the live check results are in the ignored folder `test-results/release/pr25-live/`.
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm.cmd run lint` | 0 | Angular compilation, syntax and diff checks passed. |
+| `npm.cmd test` | 0 | 55 Node and 4 Angular tests passed. |
+| `python -B -m unittest discover -s packages/action/test` | 0 | 27 Action tests passed. |
+| `node --test packages/action/test/analyze.test.mjs` | 0 | 7 analysis tests passed. |
+| `$env:RIPPLE_REPORT_PORT='4228'; npm.cmd run test:report` | 0 | 84 desktop and mobile browser cases passed, including the four Explore regressions. |
+| `npm.cmd run test:flows` | 0 | 10 booking flows passed. |
+| `npm.cmd run test:capture` | 0 | 5 checks passed. The identical booking builds had zero differences. The shared charge triggered a step 4 finding. |
+| `npm.cmd run build` | 0 | Booking and report UI production builds completed. |
+| `npm.cmd run test:catalog` | 0 | All four cases passed in `case-ZvVhnB`. Setup took 27.42 s. Identical (89.55 s) and intended-only (84.48 s) were clear. Shared pricing (83.61 s) flagged the basket. The interrupted flow (90.71 s) retained both subtotal and error checkpoints with an incomplete verdict. All four compiled. |
+| `git diff --check` | 0 | Only this evidence log changed. |
+
+All 192 tests and four separate catalog scenarios passed. The navigation fix did not change detection rules, so the frozen benchmark was not repeated. The preceding benchmark results remain historical. No hackathon entry was submitted.
+
+The updated local evidence pack for PR #25 has 114 pages (2,905,928 bytes). Page 1 links to the public log and includes the live mobile screenshot, all eight navigation checks and the merged test totals. The 113 earlier pages and their links were compared with the previous PDF and preserved. The PDF is outside the repository.
