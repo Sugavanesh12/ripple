@@ -6,6 +6,34 @@ function report(folder: string): ReportV1 {
   return JSON.parse(readFileSync(`apps/report-ui/public/${folder}/report.json`, 'utf8'));
 }
 
+test('Explore navigation lands on the heading from a direct #explore link', async ({page}) => {
+  await page.goto('/#explore');
+  await expect(page.getByRole('heading', {name: 'Explore Ripple'})).toBeInViewport();
+  const link = page.getByRole('link', {name: 'Explore', exact: true});
+  await expect(link).toHaveAttribute('aria-current', 'location');
+  await expect(link).toHaveCSS('text-decoration-line', 'underline');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: /^API\b/})).toBeFocused();
+});
+
+test('Explore navigation preserves ?from=judge on first activation and history traversal', async ({page}) => {
+  await page.goto('/?from=judge');
+  const heading = page.getByRole('heading', {name: 'Explore Ripple'});
+  const link = page.getByRole('link', {name: 'Explore', exact: true});
+  await expect(heading).not.toBeInViewport();
+  await link.click();
+  await expect(heading).toBeInViewport();
+  await expect(page).toHaveURL('/?from=judge#explore');
+  await page.goBack();
+  await expect(page).toHaveURL('/?from=judge');
+  await expect(link).toBeInViewport();
+  await expect(link).not.toHaveAttribute('aria-current', 'location');
+  await page.goForward();
+  await expect(link).toHaveAttribute('aria-current', 'location');
+  await expect(heading).toBeInViewport();
+  await expect(page).toHaveURL('/?from=judge#explore');
+});
+
 test('Explore leads with the saved confirmation request and links each review outcome', async ({page}) => {
   await page.goto('/');
   await page.getByRole('link', {name: 'Explore', exact: true}).click();
