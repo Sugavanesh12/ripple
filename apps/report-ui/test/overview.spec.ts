@@ -232,6 +232,20 @@ test('returning from a full image restores the selected screen', async ({page}) 
   await expect(review).toHaveAttribute('aria-expanded','false');
 });
 
+test('the homepage links to the open bug demo separately from the sample', async ({page}) => {
+  await page.goto('/');
+  const hero = page.locator('.hero');
+  const sample = hero.getByRole('link', {name: 'Full report', exact: true});
+  await expect(sample).toHaveAttribute('href', '?report=replay/report.json');
+  const pr = hero.getByRole('link', {name: 'View real GitHub PR', exact: true});
+  await expect(pr).toBeInViewport();
+  await expect(pr).toHaveAttribute('href', 'https://github.com/Sugavanesh12/ripple/pull/23');
+  await expect(pr).toHaveAccessibleDescription('PR #23 targets step 2 only.');
+  await sample.focus();
+  await page.keyboard.press('Tab');
+  await expect(pr).toBeFocused();
+});
+
 test('story navigation and project evidence are reachable on narrow screens', async ({page}) => {
   await page.setViewportSize({width:320,height:710});
   await page.goto('/');

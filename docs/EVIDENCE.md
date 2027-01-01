@@ -862,3 +862,32 @@ Commands ran from the repository root at `88ad1be`. The ignored folder `test-res
 All 186 tests passed, plus four catalog scenarios. The booking benchmark caught 12 of 15 bugs. B11 needed a click outside the flow. B06 and B12 remained incomplete after the request and traveller locator timed out. B04 also triggered a request difference, and B13 also triggered a visual difference. No false alarms occurred in the four safe controls. These measurements apply to this demo only.
 
 The bare homepage is ready for the hackathon review with the navigation caveat above. A separate local PDF adds the PR #22 verification to the original redacted evidence pack. It preserves the earlier chat archive and usage totals, and summarizes the later work. No submission or upload was made.
+
+## Reviewer walkthrough with a real pull request
+
+The user asked for a real bug PR that judges could inspect without setting up Ripple. After checking the published evidence, I added a separate homepage link. Model and reasoning effort are Unavailable.
+
+### Open demo on GitHub
+
+[Draft PR #23](https://github.com/Sugavanesh12/ripple/pull/23) was opened on 31 December 2026 UTC. The only change from `0be9d03` to `f6c3169` is one line in `booking-state.ts` that adds £10 to a Coastliner booking without a bike. The declared intent is `/booking/step-2`. Keep this branch unmerged. All commands below ran from the repository root.
+
+- On the demo branch, `npm.cmd run lint` exited 0. `npm.cmd test` exited 1. All 55 Node tests and three of four Angular tests passed. The existing default booking assertion caught £130 instead of £120. No test was changed to accept the bug.
+- [Replay 52955275685](https://github.com/Sugavanesh12/ripple/actions/runs/52955275685) and [publication 52955457168](https://github.com/Sugavanesh12/ripple/actions/runs/52955457168) succeeded. The [bot comment](https://github.com/Sugavanesh12/ripple/pull/23#issuecomment-8252576844) reported 4/4 routes checked, two intended changes and four possible side effects. Those four changes span two screens. Step 3 rose from £240 to £250 and step 4 from £120 to £130.
+- In signed-out Chromium, the comment’s **See full evidence** opened the [saved PR #23 report](https://sugavanesh12.github.io/ripple/?report=reports/pr-23/report.json). At widths of 390 and 1440 pixels the report showed the actual diff, two flagged screens, the keyboard-operated slider and the changed `POST /api/confirm`. Four step 4 images decoded at each width without horizontal overflow. All 34 published files matched their SHA-256 entries. The manifest and report matched the PR revisions.
+- [Developer view](https://sugavanesh12.github.io/ripple/?view=developer) showed “PR #23 · verified at load” during this check. A newer PR or a change to main can invalidate that selection. The comment opens a saved snapshot, subject to the 20-report limit.
+
+### Separate homepage change
+
+`codex/homepage-demo-pr` starts at clean `0be9d03` without the charge. **View real GitHub PR** identifies the separate step 2 demo. **Full report** retains the existing story sample with steps 2 and 3 intended. The focused browser check (`RIPPLE_REPORT_PORT=4227`, `npm.cmd run test:report -- --grep "open bug demo"`) exited 1 on both viewports before the link was added.
+
+The signed-out Chromium walkthrough went from the local homepage to the real PR using Enter at 390 px, then through the bot link to the public two-screen verdict. At 320, 390 and 1440 px the link was in the initial viewport and the homepage had no horizontal overflow.
+
+| Homepage branch command | Exit | Result |
+| --- | --- | --- |
+| `npm.cmd run lint` | 0 | Angular compilation, syntax and diff checks passed. |
+| `npm.cmd test` | 0 | 55 Node and four Angular tests passed with the original fare calculation. |
+| `$env:RIPPLE_REPORT_PORT='4227'; npm.cmd run test:report` | 0 | All 80 desktop and mobile cases passed, including the new sample and PR link checks. |
+| `npm.cmd run build` | 0 | Both Angular production builds completed. |
+| `git diff --check` | 0 | Four tracked edits only. Screenshots and logs are ignored. |
+
+After local review, the user approved these four files for a separate draft PR against main. The demo in PR #23 stays open and unmerged. No hackathon submission was made. No detection logic changed, so the frozen benchmark was not repeated for this link.
